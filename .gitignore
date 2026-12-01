@@ -1,0 +1,25 @@
+# --- Configuración con contraseñas (usar .env.example como plantilla)
+.env
+
+# --- Bases de datos: contienen datos personales de visitantes (Ley N.° 29733). Nunca se suben.
+data/
+*.db
+*.db-wal
+*.db-shm
+*.respaldo-*.db
+
+# --- Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# --- Herramientas locales (incluye credenciales de prueba)
+.claude/
+.vscode/
+.idea/
+
+# --- Sistema operativo
+Thumbs.db
+desktop.ini
+.DS_Store

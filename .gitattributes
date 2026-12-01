@@ -1,0 +1,11 @@
+# Saltos de línea uniformes (LF) en el repositorio, sin importar el sistema operativo
+* text=auto eol=lf
+
+# Archivos binarios: nunca convertir
+*.jpg  binary
+*.jpeg binary
+*.png  binary
+*.avif binary
+*.webp binary
+*.ico  binary
+*.db   binary
