@@ -98,7 +98,7 @@ def generar(ruta: Path, dias: int, clientes: int, semilla: int) -> None:
     with bd.conexion() as c:
         id_antena = {}
         for m, nombre, zona in APS:
-            id_antena[m] = c.execute("INSERT INTO wifi_punto_acceso (mac, nombre, zona) VALUES (?, ?, ?)", (m, nombre, zona)).lastrowid
+            id_antena[m] = c.execute("INSERT INTO TB_CH_PR_CHBD001_PUNTO_ACCESO (mac, nombre, zona) VALUES (?, ?, ?)", (m, nombre, zona)).lastrowid
 
         docs_usados = set()
         for _ in range(clientes):
@@ -127,30 +127,30 @@ def generar(ruta: Path, dias: int, clientes: int, semilla: int) -> None:
             n_visitas = random.choices([1, 2, 3, 4, 6], weights=[74, 15, 6, 3, 2])[0]
             momentos = sorted(momento_aleatorio() for _ in range(n_visitas))
             vid = c.execute(
-                """INSERT INTO wifi_visitante (tipo_documento, numero_documento, nombre, apellido, correo, celular,
+                """INSERT INTO TB_CH_PR_CHBD001_VISITANTE (tipo_documento, numero_documento, nombre, apellido, correo, celular,
                                               acepta_promociones, total_visitas, creado_en, actualizado_en)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (tdoc, doc, nombre, apellido, correo, cel, int(promos), n_visitas, iso(momentos[0]), iso(momentos[-1])),
             ).lastrowid
             ua = elegir(UAS)
             dmac = mac()
-            did = c.execute("INSERT INTO wifi_dispositivo (mac, visitante_id, primera_conexion_en, ultima_conexion_en) VALUES (?, ?, ?, ?)",
+            did = c.execute("INSERT INTO TB_CH_PR_CHBD001_DISPOSITIVO (mac, visitante_id, primera_conexion_en, ultima_conexion_en) VALUES (?, ?, ?, ?)",
                             (dmac, vid, iso(momentos[0]), iso(momentos[-1]))).lastrowid
             for t in momentos:
                 hora_lima = (t - timedelta(hours=5)).hour
                 ap = random.choices([a[0] for a in APS], weights=peso_antenas(hora_lima, tipo_proc == "pais"))[0]
                 estado = "error" if random.random() < 0.015 else "autorizado"
                 visita = c.execute(
-                    """INSERT INTO wifi_visita (visitante_id, dispositivo_id, punto_acceso_id, ssid, sitio, ip, user_agent, procedencia_tipo,
+                    """INSERT INTO TB_CH_PR_CHBD001_VISITA (visitante_id, dispositivo_id, punto_acceso_id, ssid, sitio, ip, user_agent, procedencia_tipo,
                                                procedencia, minutos_otorgados, estado, error, inicio_en, expira_en)
                        VALUES (?, ?, ?, 'Castillo-WiFi', 'default', ?, ?, ?, ?, 240, ?, ?, ?, ?)""",
                     (vid, did, id_antena[ap], f"10.20.{random.randint(0, 3)}.{random.randint(2, 254)}", ua, tipo_proc, proc, estado,
                      "UniFi respondió con error: timeout" if estado == "error" else None,
                      iso(t), iso(t + timedelta(minutes=240)) if estado == "autorizado" else None),
                 ).lastrowid
-                c.executemany("INSERT INTO wifi_consentimiento (visitante_id, visita_id, tipo, es_aceptado, version_terminos, ip, registrado_en) VALUES (?, ?, ?, ?, '2026-11', ?, ?)",
+                c.executemany("INSERT INTO TB_CH_PR_CHBD001_CONSENTIMIENTO (visitante_id, visita_id, tipo, es_aceptado, version_terminos, ip, registrado_en) VALUES (?, ?, ?, ?, '2026-11', ?, ?)",
                               [(vid, visita, "terminos", 1, "10.20.0.1", iso(t)), (vid, visita, "promociones", int(promos), "10.20.0.1", iso(t))])
-        total = c.execute("SELECT COUNT(*) FROM wifi_visita").fetchone()[0]
+        total = c.execute("SELECT COUNT(*) FROM TB_CH_PR_CHBD001_VISITA").fetchone()[0]
     print(f"✔ Demo creada en {ruta}: {clientes} clientes ficticios, {total} visitas en {dias} días")
 
 

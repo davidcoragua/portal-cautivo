@@ -51,6 +51,21 @@ class Config:
     unifi_inseguro: bool
 
 
+NOMBRE_BD = "BD_CH_PortalCautivo"  # código de la base: CHBD001
+
+
+def _ruta_bd(datos: Path) -> Path:
+    """data/BD_CH_PortalCautivo.db. Si solo existe el archivo de versiones anteriores (data/portal.db),
+    se copian sus datos al nuevo nombre; el archivo antiguo se conserva como respaldo."""
+    nueva, antigua = datos / f"{NOMBRE_BD}.db", datos / "portal.db"
+    if not nueva.exists() and antigua.exists():
+        import sqlite3
+        with sqlite3.connect(antigua) as origen, sqlite3.connect(nueva) as destino:
+            origen.backup(destino)
+        print(f"⚙ Base de datos copiada de {antigua.name} a {nueva.name} (el archivo anterior se conserva)", flush=True)
+    return nueva
+
+
 def leer_config() -> Config:
     cargar_env()
     e = os.environ.get
@@ -61,7 +76,7 @@ def leer_config() -> Config:
         admin_puerto=_int("ADMIN_PORT", 8088),
         admin_host=e("ADMIN_HOST") or e("HOST", "0.0.0.0"),
         carpeta_publica=RAIZ / "public",
-        ruta_bd=Path(e("DB_PATH") or datos / "portal.db"),
+        ruta_bd=Path(e("DB_PATH")) if e("DB_PATH") else _ruta_bd(datos),
         minutos_invitado=_int("GUEST_MINUTES", 240),
         subida_kbps=_int("GUEST_UP_KBPS", 0),
         bajada_kbps=_int("GUEST_DOWN_KBPS", 0),

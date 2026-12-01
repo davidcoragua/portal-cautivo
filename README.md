@@ -34,32 +34,26 @@ herramientas/
 docs/
   base-de-datos.md      Estándar de nombres, diagrama y diccionario de datos
 .env.example            Plantilla de configuración
-data/portal.db          Base de datos (se crea sola; no se sube al repositorio)
+data/BD_CH_PortalCautivo.db  Base de datos CHBD001 (se crea sola; no se sube al repositorio)
 ```
 
 ## Base de datos
 
-Sigue un estándar de nombres:
-- Prefijo por módulo: `wifi_` para el portal, `adm_` para el panel y `vw_` para las vistas.
-- Tablas en singular y `snake_case`.
-- Clave primaria `id` y claves foráneas `<entidad>_id`.
-- Fechas con sufijo `_en`.
-- Booleanos con prefijo `es_`.
-
+**BD_CH_PortalCautivo** (código **CHBD001**), en SQLite: `data/BD_CH_PortalCautivo.db`.
+Las tablas siguen el estándar corporativo `TB_CH_PR_CHBD001_<NOMBRETABLA>`.
 El detalle, el diagrama y el diccionario de datos están en **[docs/base-de-datos.md](docs/base-de-datos.md)**.
 
 | Módulo | Tablas |
 |---|---|
-| Portal (`wifi_`) | `wifi_visitante`, `wifi_dispositivo`, `wifi_punto_acceso`, `wifi_visita`, `wifi_consentimiento` |
-| Panel (`adm_`) | `adm_usuario`, `adm_sesion`, `adm_auditoria` |
-| Vistas (`vw_`) | `vw_registro_visita` (una fila por visita; la usan el Excel y los reportes) |
+| Portal | `TB_CH_PR_CHBD001_VISITANTE`, `TB_CH_PR_CHBD001_DISPOSITIVO`, `TB_CH_PR_CHBD001_PUNTO_ACCESO`, `TB_CH_PR_CHBD001_VISITA`, `TB_CH_PR_CHBD001_CONSENTIMIENTO` |
+| Panel | `TB_CH_PR_CHBD001_USUARIO`, `TB_CH_PR_CHBD001_SESION`, `TB_CH_PR_CHBD001_AUDITORIA` |
+| Vista | `VW_CH_PR_CHBD001_REGISTRO_VISITA`: una fila por visita; la usan el Excel y los reportes |
 
 Cada registro del portal se guarda en **una sola transacción**. Si UniFi falla, la visita queda con `estado = 'error'`
 y el visitante ve un mensaje para reintentar.
 
-Las bases creadas con la versión anterior (tablas `visitantes`, `visitas`, etc.) se migran solas al iniciar
-y antes dejan un respaldo en `data/`. Para consultar la base con una herramienta visual, puedes usar
-[DB Browser for SQLite](https://sqlitebrowser.org).
+Las bases de versiones anteriores (`data/portal.db`) se migran solas al iniciar y antes dejan un respaldo en `data/`.
+Para consultar la base con una herramienta visual, puedes usar [DB Browser for SQLite](https://sqlitebrowser.org).
 
 ## 1. Preparar el servidor
 
@@ -192,5 +186,5 @@ Sin `UNIFI_URL` el servidor queda en **modo demo**: guarda los registros con `es
 
 - El servidor vuelve a validar todo (no confía en el navegador) y permite como máximo 8 intentos por minuto por IP.
 - La clave de UniFi nunca llega al navegador del visitante.
-- La base de datos contiene datos personales (Ley N.° 29733): protege el equipo, define `ADMIN_PASS` y respalda `data/portal.db`.
+- La base de datos contiene datos personales (Ley N.° 29733): protege el equipo, define `ADMIN_PASS` y respalda `data/BD_CH_PortalCautivo.db`.
 - `.env` y `data/` están en `.gitignore`.

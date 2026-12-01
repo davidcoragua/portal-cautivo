@@ -1,38 +1,58 @@
 # Base de datos
 
-Motor: **SQLite 3**, incluido en Python. El archivo es `data/portal.db` y se crea solo al iniciar el servidor.
-El esquema completo está en [`portal/schema.sql`](../portal/schema.sql).
+| Dato | Valor |
+|---|---|
+| Nombre | **BD_CH_PortalCautivo** |
+| Código | **CHBD001** |
+| Motor | SQLite 3, incluido en Python |
+| Archivo | `data/BD_CH_PortalCautivo.db` (se crea solo al iniciar el servidor) |
+| Esquema | [`portal/schema.sql`](../portal/schema.sql) |
 
 ## Estándar de nomenclatura
 
 | Elemento | Regla | Ejemplo |
 |---|---|---|
-| Módulo | Prefijo `wifi_` (portal de visitantes), `adm_` (panel administrativo), `vw_` (vistas) | `wifi_visita`, `adm_usuario` |
-| Tablas | Singular, `snake_case`, sin tildes ni ñ | `wifi_punto_acceso` |
-| Clave primaria | Siempre `id` (entero autoincremental) | `wifi_visita.id` |
-| Clave foránea | `<entidad>_id` | `wifi_visita.punto_acceso_id` |
-| Fechas y horas | UTC, formato ISO-8601, sufijo `_en` | `inicio_en`, `registrado_en` |
-| Booleanos | `0`/`1`, prefijo `es_`, `acepta_` o `debe_` | `es_activo`, `debe_cambiar_clave` |
-| Códigos cerrados | Texto en minúsculas, validado con `CHECK` | `estado IN ('autorizado', 'error', ...)` |
-| Restricciones | `pk_<tabla>`, `fk_<tabla>_<referencia>`, `uq_<tabla>_<columnas>`, `ck_<tabla>_<columna>` | `uq_wifi_visitante_documento` |
-| Índices | `ix_<tabla>_<columna>` | `ix_wifi_visita_inicio_en` |
+| Base de datos | `BD_CH_<Nombre>` | `BD_CH_PortalCautivo` |
+| Tablas | `TB_CH_PR_<CODBD>_<NOMBRETABLA>`: nombre en singular y MAYÚSCULAS | `TB_CH_PR_CHBD001_VISITA` |
+| Vistas | `VW_CH_PR_<CODBD>_<NOMBREVISTA>` | `VW_CH_PR_CHBD001_REGISTRO_VISITA` |
+| Clave primaria | `PK_<CODBD>_<TABLA>`; la columna siempre se llama `id` | `PK_CHBD001_VISITA` |
+| Clave foránea | `FK_<CODBD>_<TABLA>_<REFERENCIA>`; la columna se llama `<entidad>_id` | `FK_CHBD001_VISITA_PUNTO_ACCESO` (`punto_acceso_id`) |
+| Única / validación | `UQ_<CODBD>_<TABLA>_<DETALLE>`, `CK_<CODBD>_<TABLA>_<COLUMNA>` | `UQ_CHBD001_VISITANTE_DOCUMENTO` |
+| Índices | `IX_<CODBD>_<TABLA>_<COLUMNA>` | `IX_CHBD001_VISITA_INICIO_EN` |
+| Columnas | `snake_case` sin tildes; fechas en UTC con sufijo `_en`; booleanos `0`/`1` con prefijo `es_`, `acepta_` o `debe_` | `inicio_en`, `es_activo` |
 
 Las horas se guardan en UTC. Los reportes las muestran en hora de Lima (UTC−5).
 
+## Tablas
+
+| # | Tabla | Módulo | Descripción |
+|---|---|---|---|
+| 1 | `TB_CH_PR_CHBD001_VISITANTE` | Portal | Persona registrada, una por documento |
+| 2 | `TB_CH_PR_CHBD001_PUNTO_ACCESO` | Portal | Antenas WiFi (Explanada, Piscina Norte, Piscina Sur, Hotel Camelot, Perla) |
+| 3 | `TB_CH_PR_CHBD001_DISPOSITIVO` | Portal | Celulares y laptops por MAC |
+| 4 | `TB_CH_PR_CHBD001_VISITA` | Portal | Cada conexión al WiFi |
+| 5 | `TB_CH_PR_CHBD001_CONSENTIMIENTO` | Portal | Autorizaciones de la Ley N.° 29733 |
+| 6 | `TB_CH_PR_CHBD001_USUARIO` | Panel | Colaboradores con acceso (Soporte / Comercial) |
+| 7 | `TB_CH_PR_CHBD001_SESION` | Panel | Sesiones abiertas |
+| 8 | `TB_CH_PR_CHBD001_AUDITORIA` | Panel | Registro de actividad |
+| — | `VW_CH_PR_CHBD001_REGISTRO_VISITA` | Vista | Una fila por visita (Excel y reportes) |
+
 ## Diagrama
+
+En el diagrama se omite el prefijo `TB_CH_PR_CHBD001_` para que se lea mejor.
 
 ```mermaid
 erDiagram
-    wifi_visitante ||--o{ wifi_dispositivo : "usa"
-    wifi_visitante ||--o{ wifi_visita : "realiza"
-    wifi_visitante ||--o{ wifi_consentimiento : "otorga"
-    wifi_dispositivo |o--o{ wifi_visita : "se conecta en"
-    wifi_punto_acceso |o--o{ wifi_visita : "atiende"
-    wifi_visita |o--o{ wifi_consentimiento : "registra"
-    adm_usuario ||--o{ adm_sesion : "abre"
-    adm_usuario |o--o{ adm_auditoria : "genera"
+    VISITANTE ||--o{ DISPOSITIVO : "usa"
+    VISITANTE ||--o{ VISITA : "realiza"
+    VISITANTE ||--o{ CONSENTIMIENTO : "otorga"
+    DISPOSITIVO |o--o{ VISITA : "se conecta en"
+    PUNTO_ACCESO |o--o{ VISITA : "atiende"
+    VISITA |o--o{ CONSENTIMIENTO : "registra"
+    USUARIO ||--o{ SESION : "abre"
+    USUARIO |o--o{ AUDITORIA : "genera"
 
-    wifi_visitante {
+    VISITANTE {
         int id PK
         text tipo_documento "DNI CE PAS"
         text numero_documento
@@ -45,7 +65,7 @@ erDiagram
         text creado_en
         text actualizado_en
     }
-    wifi_punto_acceso {
+    PUNTO_ACCESO {
         int id PK
         text mac UK
         text nombre "Explanada, Perla..."
@@ -53,14 +73,14 @@ erDiagram
         text sitio
         text creado_en
     }
-    wifi_dispositivo {
+    DISPOSITIVO {
         int id PK
         text mac UK
         int visitante_id FK
         text primera_conexion_en
         text ultima_conexion_en
     }
-    wifi_visita {
+    VISITA {
         int id PK
         int visitante_id FK
         int dispositivo_id FK
@@ -74,7 +94,7 @@ erDiagram
         text inicio_en
         text expira_en
     }
-    wifi_consentimiento {
+    CONSENTIMIENTO {
         int id PK
         int visitante_id FK
         int visita_id FK
@@ -83,7 +103,7 @@ erDiagram
         text version_terminos
         text registrado_en
     }
-    adm_usuario {
+    USUARIO {
         int id PK
         text codigo UK "CH0347"
         text nombre
@@ -93,12 +113,12 @@ erDiagram
         int debe_cambiar_clave
         text ultimo_acceso_en
     }
-    adm_sesion {
+    SESION {
         text token_hash PK
         int usuario_id FK
         text expira_en
     }
-    adm_auditoria {
+    AUDITORIA {
         int id PK
         text registrado_en
         int usuario_id FK
@@ -110,40 +130,46 @@ erDiagram
 
 ## Diccionario de datos
 
-### Módulo `wifi_` (portal de visitantes)
+### Portal de visitantes
 
 | Tabla | Descripción | Clave única |
 |---|---|---|
-| `wifi_visitante` | Persona registrada, una por documento. Si regresa, se actualizan sus datos y suma `total_visitas`. | `tipo_documento` + `numero_documento` |
-| `wifi_punto_acceso` | Antena UniFi. Se registra sola la primera vez que alguien se conecta por ella; el nombre y la zona se ponen desde el panel. | `mac` |
-| `wifi_dispositivo` | Celular o laptop, identificado por su MAC. | `mac` |
-| `wifi_visita` | Cada registro completado en el portal (una sesión WiFi), con la procedencia declarada y el resultado de la autorización en UniFi. | — |
-| `wifi_consentimiento` | Evidencia de la Ley N.° 29733: qué aceptó la persona, cuándo, desde qué IP y con qué versión de los términos. | — |
+| `TB_CH_PR_CHBD001_VISITANTE` | Persona registrada, una por documento. Si regresa, se actualizan sus datos y suma `total_visitas`. | `tipo_documento` + `numero_documento` |
+| `TB_CH_PR_CHBD001_PUNTO_ACCESO` | Antena UniFi. Se registra sola la primera vez que alguien se conecta por ella; el nombre y la zona se ponen desde el panel. | `mac` |
+| `TB_CH_PR_CHBD001_DISPOSITIVO` | Celular o laptop, identificado por su MAC. | `mac` |
+| `TB_CH_PR_CHBD001_VISITA` | Cada registro completado en el portal (una sesión WiFi), con la procedencia declarada y el resultado de la autorización en UniFi. | — |
+| `TB_CH_PR_CHBD001_CONSENTIMIENTO` | Evidencia de la Ley N.° 29733: qué aceptó la persona, cuándo, desde qué IP y con qué versión de los términos. | — |
 
-**Estados de `wifi_visita.estado`:**
+**Estados de `TB_CH_PR_CHBD001_VISITA.estado`:**
 - `pendiente`: guardada, todavía sin respuesta de UniFi.
 - `autorizado`: UniFi dio acceso.
 - `error`: UniFi no respondió.
 - `demo`: el servidor corre sin UniFi.
 
-### Módulo `adm_` (panel administrativo)
+### Panel administrativo
 
 | Tabla | Descripción |
 |---|---|
-| `adm_usuario` | Colaborador con acceso al panel. Rol `soporte` (Soporte, Redes y Telecomunicaciones, con acceso total) o `comercial` (Área Comercial). |
-| `adm_sesion` | Sesión abierta. Se guarda el SHA-256 del token, nunca el token. |
-| `adm_auditoria` | Ingresos, intentos fallidos, cambios de cuentas y antenas, y descargas de Excel. |
+| `TB_CH_PR_CHBD001_USUARIO` | Colaborador con acceso al panel. Rol `soporte` (Soporte, Redes y Telecomunicaciones, con acceso total) o `comercial` (Área Comercial). |
+| `TB_CH_PR_CHBD001_SESION` | Sesión abierta. Se guarda el SHA-256 del token, nunca el token. |
+| `TB_CH_PR_CHBD001_AUDITORIA` | Ingresos, intentos fallidos, cambios de cuentas y antenas, y descargas de Excel. |
 
 ### Vistas
 
 | Vista | Uso |
 |---|---|
-| `vw_registro_visita` | Una fila por visita con datos del visitante, dispositivo y antena. La usa la exportación a Excel; también sirve para Power BI u otras herramientas de reportes. |
+| `VW_CH_PR_CHBD001_REGISTRO_VISITA` | Una fila por visita con datos del visitante, dispositivo y antena. La usa la exportación a Excel; también sirve para Power BI u otras herramientas de reportes. |
 
-## Migración desde la versión anterior
+## Migración desde versiones anteriores
 
-Las bases creadas antes de este estándar (con tablas `visitantes`, `visitas`, `admin_usuarios`, etc.) **se migran solas** al iniciar el servidor:
+Las bases creadas con versiones anteriores **se migran solas** al iniciar el servidor:
 
-1. Se guarda un respaldo completo: `data/portal.respaldo-v1-<fecha>.db`.
-2. Los datos se copian a las tablas nuevas y las antenas pasan a enlazarse por `punto_acceso_id` en vez de por MAC.
-3. Se verifican las claves foráneas. Si algo falla, se revierte todo y la base queda como estaba.
+| Versión | Nombres de tablas | Archivo |
+|---|---|---|
+| v1 | `visitantes`, `visitas`, `admin_usuarios`… | `data/portal.db` |
+| v2 | `wifi_visitante`, `adm_usuario`… | `data/portal.db` |
+| Actual | `TB_CH_PR_CHBD001_VISITANTE`… | `data/BD_CH_PortalCautivo.db` |
+
+1. Si solo existe `data/portal.db`, sus datos se copian a `data/BD_CH_PortalCautivo.db`. El archivo anterior se conserva.
+2. Antes de cambiar los nombres se guarda un respaldo completo: `data/BD_CH_PortalCautivo.respaldo-<versión>-<fecha>.db`.
+3. Los datos se copian a las tablas nuevas en una sola transacción y se verifican las claves foráneas. Si algo falla, se revierte todo.

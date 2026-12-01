@@ -1,14 +1,15 @@
 -- =====================================================================
---  Base de datos · Portal Cautivo WiFi · El Castillo de Chancay
+--  Base de datos: BD_CH_PortalCautivo          Código: CHBD001
+--  Portal Cautivo WiFi · El Castillo de Chancay
 --  Motor: SQLite 3 (incluido en Python). Se crea sola al iniciar el servidor.
 --
---  Nomenclatura (ver docs/base-de-datos.md):
---    · Prefijo por módulo:  wifi_ = portal de visitantes · adm_ = panel administrativo · vw_ = vistas
---    · Tablas en singular, snake_case, sin tildes.
---    · Clave primaria: id · Clave foránea: <entidad>_id
---    · Fechas y horas en UTC (ISO-8601) con sufijo _en
---    · Booleanos (0/1) con prefijo es_ / acepta_ / debe_
---    · Restricciones con nombre: pk_ fk_ uq_ ck_ · Índices: ix_<tabla>_<columna>
+--  Nomenclatura corporativa (ver docs/base-de-datos.md):
+--    · Tablas:        TB_CH_PR_CHBD001_<NOMBRETABLA>     (nombre en singular y MAYÚSCULAS)
+--    · Vistas:        VW_CH_PR_CHBD001_<NOMBREVISTA>
+--    · Restricciones: PK_ / FK_ / UQ_ / CK_  + CHBD001_<TABLA>_<DETALLE>
+--    · Índices:       IX_CHBD001_<TABLA>_<COLUMNA>
+--    · Columnas:      snake_case · clave primaria id · clave foránea <entidad>_id
+--                     fechas en UTC (ISO-8601) con sufijo _en · booleanos 0/1 con prefijo es_ / acepta_ / debe_
 -- =====================================================================
 
 PRAGMA foreign_keys = ON;
@@ -18,7 +19,7 @@ PRAGMA foreign_keys = ON;
 -- =====================================================================
 
 -- Persona registrada en el portal (una por documento de identidad)
-CREATE TABLE IF NOT EXISTS wifi_visitante (
+CREATE TABLE IF NOT EXISTS TB_CH_PR_CHBD001_VISITANTE (
     id                  INTEGER NOT NULL,
     tipo_documento      TEXT    NOT NULL,          -- DNI · CE (carné de extranjería) · PAS (pasaporte)
     numero_documento    TEXT    NOT NULL,
@@ -30,41 +31,41 @@ CREATE TABLE IF NOT EXISTS wifi_visitante (
     total_visitas       INTEGER NOT NULL DEFAULT 0,
     creado_en           TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
     actualizado_en      TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
-    CONSTRAINT pk_wifi_visitante PRIMARY KEY (id AUTOINCREMENT),
-    CONSTRAINT uq_wifi_visitante_documento UNIQUE (tipo_documento, numero_documento),
-    CONSTRAINT ck_wifi_visitante_tipo_documento CHECK (tipo_documento IN ('DNI', 'CE', 'PAS')),
-    CONSTRAINT ck_wifi_visitante_acepta_promociones CHECK (acepta_promociones IN (0, 1))
+    CONSTRAINT PK_CHBD001_VISITANTE PRIMARY KEY (id AUTOINCREMENT),
+    CONSTRAINT UQ_CHBD001_VISITANTE_DOCUMENTO UNIQUE (tipo_documento, numero_documento),
+    CONSTRAINT CK_CHBD001_VISITANTE_TIPO_DOCUMENTO CHECK (tipo_documento IN ('DNI', 'CE', 'PAS')),
+    CONSTRAINT CK_CHBD001_VISITANTE_ACEPTA_PROMOCIONES CHECK (acepta_promociones IN (0, 1))
 );
-CREATE INDEX IF NOT EXISTS ix_wifi_visitante_correo ON wifi_visitante (correo);
-CREATE INDEX IF NOT EXISTS ix_wifi_visitante_creado_en ON wifi_visitante (creado_en);
+CREATE INDEX IF NOT EXISTS IX_CHBD001_VISITANTE_CORREO ON TB_CH_PR_CHBD001_VISITANTE (correo);
+CREATE INDEX IF NOT EXISTS IX_CHBD001_VISITANTE_CREADO_EN ON TB_CH_PR_CHBD001_VISITANTE (creado_en);
 
 -- Antena (punto de acceso UniFi). Se registra sola; el nombre y la zona se ponen desde el panel.
-CREATE TABLE IF NOT EXISTS wifi_punto_acceso (
+CREATE TABLE IF NOT EXISTS TB_CH_PR_CHBD001_PUNTO_ACCESO (
     id          INTEGER NOT NULL,
     mac         TEXT    NOT NULL,                  -- aa:bb:cc:dd:ee:ff
     nombre      TEXT,                              -- Explanada, Piscina Norte, Hotel Camelot...
     zona        TEXT,
     sitio       TEXT    NOT NULL DEFAULT 'default',
     creado_en   TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
-    CONSTRAINT pk_wifi_punto_acceso PRIMARY KEY (id AUTOINCREMENT),
-    CONSTRAINT uq_wifi_punto_acceso_mac UNIQUE (mac)
+    CONSTRAINT PK_CHBD001_PUNTO_ACCESO PRIMARY KEY (id AUTOINCREMENT),
+    CONSTRAINT UQ_CHBD001_PUNTO_ACCESO_MAC UNIQUE (mac)
 );
 
 -- Celular o laptop del visitante, identificado por su MAC
-CREATE TABLE IF NOT EXISTS wifi_dispositivo (
+CREATE TABLE IF NOT EXISTS TB_CH_PR_CHBD001_DISPOSITIVO (
     id                   INTEGER NOT NULL,
     mac                  TEXT    NOT NULL,
     visitante_id         INTEGER,
     primera_conexion_en  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
     ultima_conexion_en   TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
-    CONSTRAINT pk_wifi_dispositivo PRIMARY KEY (id AUTOINCREMENT),
-    CONSTRAINT uq_wifi_dispositivo_mac UNIQUE (mac),
-    CONSTRAINT fk_wifi_dispositivo_visitante FOREIGN KEY (visitante_id) REFERENCES wifi_visitante (id) ON DELETE SET NULL
+    CONSTRAINT PK_CHBD001_DISPOSITIVO PRIMARY KEY (id AUTOINCREMENT),
+    CONSTRAINT UQ_CHBD001_DISPOSITIVO_MAC UNIQUE (mac),
+    CONSTRAINT FK_CHBD001_DISPOSITIVO_VISITANTE FOREIGN KEY (visitante_id) REFERENCES TB_CH_PR_CHBD001_VISITANTE (id) ON DELETE SET NULL
 );
-CREATE INDEX IF NOT EXISTS ix_wifi_dispositivo_visitante_id ON wifi_dispositivo (visitante_id);
+CREATE INDEX IF NOT EXISTS IX_CHBD001_DISPOSITIVO_VISITANTE_ID ON TB_CH_PR_CHBD001_DISPOSITIVO (visitante_id);
 
 -- Cada vez que alguien completa el portal (una sesión de WiFi)
-CREATE TABLE IF NOT EXISTS wifi_visita (
+CREATE TABLE IF NOT EXISTS TB_CH_PR_CHBD001_VISITA (
     id                  INTEGER NOT NULL,
     visitante_id        INTEGER NOT NULL,
     dispositivo_id      INTEGER,
@@ -80,20 +81,20 @@ CREATE TABLE IF NOT EXISTS wifi_visita (
     error               TEXT,
     inicio_en           TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
     expira_en           TEXT,
-    CONSTRAINT pk_wifi_visita PRIMARY KEY (id AUTOINCREMENT),
-    CONSTRAINT fk_wifi_visita_visitante FOREIGN KEY (visitante_id) REFERENCES wifi_visitante (id) ON DELETE CASCADE,
-    CONSTRAINT fk_wifi_visita_dispositivo FOREIGN KEY (dispositivo_id) REFERENCES wifi_dispositivo (id) ON DELETE SET NULL,
-    CONSTRAINT fk_wifi_visita_punto_acceso FOREIGN KEY (punto_acceso_id) REFERENCES wifi_punto_acceso (id) ON DELETE SET NULL,
-    CONSTRAINT ck_wifi_visita_procedencia_tipo CHECK (procedencia_tipo IN ('local', 'region', 'pais')),
-    CONSTRAINT ck_wifi_visita_estado CHECK (estado IN ('pendiente', 'autorizado', 'error', 'demo'))
+    CONSTRAINT PK_CHBD001_VISITA PRIMARY KEY (id AUTOINCREMENT),
+    CONSTRAINT FK_CHBD001_VISITA_VISITANTE FOREIGN KEY (visitante_id) REFERENCES TB_CH_PR_CHBD001_VISITANTE (id) ON DELETE CASCADE,
+    CONSTRAINT FK_CHBD001_VISITA_DISPOSITIVO FOREIGN KEY (dispositivo_id) REFERENCES TB_CH_PR_CHBD001_DISPOSITIVO (id) ON DELETE SET NULL,
+    CONSTRAINT FK_CHBD001_VISITA_PUNTO_ACCESO FOREIGN KEY (punto_acceso_id) REFERENCES TB_CH_PR_CHBD001_PUNTO_ACCESO (id) ON DELETE SET NULL,
+    CONSTRAINT CK_CHBD001_VISITA_PROCEDENCIA_TIPO CHECK (procedencia_tipo IN ('local', 'region', 'pais')),
+    CONSTRAINT CK_CHBD001_VISITA_ESTADO CHECK (estado IN ('pendiente', 'autorizado', 'error', 'demo'))
 );
-CREATE INDEX IF NOT EXISTS ix_wifi_visita_inicio_en ON wifi_visita (inicio_en);
-CREATE INDEX IF NOT EXISTS ix_wifi_visita_visitante_id ON wifi_visita (visitante_id);
-CREATE INDEX IF NOT EXISTS ix_wifi_visita_punto_acceso_id ON wifi_visita (punto_acceso_id);
-CREATE INDEX IF NOT EXISTS ix_wifi_visita_estado ON wifi_visita (estado);
+CREATE INDEX IF NOT EXISTS IX_CHBD001_VISITA_INICIO_EN ON TB_CH_PR_CHBD001_VISITA (inicio_en);
+CREATE INDEX IF NOT EXISTS IX_CHBD001_VISITA_VISITANTE_ID ON TB_CH_PR_CHBD001_VISITA (visitante_id);
+CREATE INDEX IF NOT EXISTS IX_CHBD001_VISITA_PUNTO_ACCESO_ID ON TB_CH_PR_CHBD001_VISITA (punto_acceso_id);
+CREATE INDEX IF NOT EXISTS IX_CHBD001_VISITA_ESTADO ON TB_CH_PR_CHBD001_VISITA (estado);
 
 -- Evidencia de autorizaciones (Ley N.° 29733): qué aceptó, cuándo, desde qué IP y qué versión
-CREATE TABLE IF NOT EXISTS wifi_consentimiento (
+CREATE TABLE IF NOT EXISTS TB_CH_PR_CHBD001_CONSENTIMIENTO (
     id                  INTEGER NOT NULL,
     visitante_id        INTEGER NOT NULL,
     visita_id           INTEGER,
@@ -102,13 +103,13 @@ CREATE TABLE IF NOT EXISTS wifi_consentimiento (
     version_terminos    TEXT    NOT NULL,
     ip                  TEXT,
     registrado_en       TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
-    CONSTRAINT pk_wifi_consentimiento PRIMARY KEY (id AUTOINCREMENT),
-    CONSTRAINT fk_wifi_consentimiento_visitante FOREIGN KEY (visitante_id) REFERENCES wifi_visitante (id) ON DELETE CASCADE,
-    CONSTRAINT fk_wifi_consentimiento_visita FOREIGN KEY (visita_id) REFERENCES wifi_visita (id) ON DELETE SET NULL,
-    CONSTRAINT ck_wifi_consentimiento_tipo CHECK (tipo IN ('terminos', 'promociones')),
-    CONSTRAINT ck_wifi_consentimiento_es_aceptado CHECK (es_aceptado IN (0, 1))
+    CONSTRAINT PK_CHBD001_CONSENTIMIENTO PRIMARY KEY (id AUTOINCREMENT),
+    CONSTRAINT FK_CHBD001_CONSENTIMIENTO_VISITANTE FOREIGN KEY (visitante_id) REFERENCES TB_CH_PR_CHBD001_VISITANTE (id) ON DELETE CASCADE,
+    CONSTRAINT FK_CHBD001_CONSENTIMIENTO_VISITA FOREIGN KEY (visita_id) REFERENCES TB_CH_PR_CHBD001_VISITA (id) ON DELETE SET NULL,
+    CONSTRAINT CK_CHBD001_CONSENTIMIENTO_TIPO CHECK (tipo IN ('terminos', 'promociones')),
+    CONSTRAINT CK_CHBD001_CONSENTIMIENTO_ES_ACEPTADO CHECK (es_aceptado IN (0, 1))
 );
-CREATE INDEX IF NOT EXISTS ix_wifi_consentimiento_visitante_id ON wifi_consentimiento (visitante_id);
+CREATE INDEX IF NOT EXISTS IX_CHBD001_CONSENTIMIENTO_VISITANTE_ID ON TB_CH_PR_CHBD001_CONSENTIMIENTO (visitante_id);
 
 -- =====================================================================
 --  MÓDULO ADM · panel administrativo
@@ -117,7 +118,7 @@ CREATE INDEX IF NOT EXISTS ix_wifi_consentimiento_visitante_id ON wifi_consentim
 -- Colaborador con acceso al panel. Solo dos áreas:
 --   soporte   = Soporte, Redes y Telecomunicaciones (acceso total)
 --   comercial = Área Comercial (métricas, clientes y Excel)
-CREATE TABLE IF NOT EXISTS adm_usuario (
+CREATE TABLE IF NOT EXISTS TB_CH_PR_CHBD001_USUARIO (
     id                  INTEGER NOT NULL,
     codigo              TEXT    NOT NULL COLLATE NOCASE,   -- código de colaborador (ej. CH0347)
     nombre              TEXT    NOT NULL,
@@ -127,28 +128,28 @@ CREATE TABLE IF NOT EXISTS adm_usuario (
     debe_cambiar_clave  INTEGER NOT NULL DEFAULT 0,        -- 1 = tiene una clave temporal
     creado_en           TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
     ultimo_acceso_en    TEXT,
-    CONSTRAINT pk_adm_usuario PRIMARY KEY (id AUTOINCREMENT),
-    CONSTRAINT uq_adm_usuario_codigo UNIQUE (codigo),
-    CONSTRAINT ck_adm_usuario_rol CHECK (rol IN ('soporte', 'comercial')),
-    CONSTRAINT ck_adm_usuario_es_activo CHECK (es_activo IN (0, 1)),
-    CONSTRAINT ck_adm_usuario_debe_cambiar_clave CHECK (debe_cambiar_clave IN (0, 1))
+    CONSTRAINT PK_CHBD001_USUARIO PRIMARY KEY (id AUTOINCREMENT),
+    CONSTRAINT UQ_CHBD001_USUARIO_CODIGO UNIQUE (codigo),
+    CONSTRAINT CK_CHBD001_USUARIO_ROL CHECK (rol IN ('soporte', 'comercial')),
+    CONSTRAINT CK_CHBD001_USUARIO_ES_ACTIVO CHECK (es_activo IN (0, 1)),
+    CONSTRAINT CK_CHBD001_USUARIO_DEBE_CAMBIAR_CLAVE CHECK (debe_cambiar_clave IN (0, 1))
 );
 
 -- Sesión abierta en el panel (se guarda el SHA-256 del token, nunca el token)
-CREATE TABLE IF NOT EXISTS adm_sesion (
+CREATE TABLE IF NOT EXISTS TB_CH_PR_CHBD001_SESION (
     token_hash  TEXT    NOT NULL,
     usuario_id  INTEGER NOT NULL,
     ip          TEXT,
     user_agent  TEXT,
     creado_en   TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
     expira_en   TEXT    NOT NULL,
-    CONSTRAINT pk_adm_sesion PRIMARY KEY (token_hash),
-    CONSTRAINT fk_adm_sesion_usuario FOREIGN KEY (usuario_id) REFERENCES adm_usuario (id) ON DELETE CASCADE
+    CONSTRAINT PK_CHBD001_SESION PRIMARY KEY (token_hash),
+    CONSTRAINT FK_CHBD001_SESION_USUARIO FOREIGN KEY (usuario_id) REFERENCES TB_CH_PR_CHBD001_USUARIO (id) ON DELETE CASCADE
 );
-CREATE INDEX IF NOT EXISTS ix_adm_sesion_expira_en ON adm_sesion (expira_en);
+CREATE INDEX IF NOT EXISTS IX_CHBD001_SESION_EXPIRA_EN ON TB_CH_PR_CHBD001_SESION (expira_en);
 
 -- Registro de auditoría: ingresos, cambios de cuentas y antenas, exportaciones
-CREATE TABLE IF NOT EXISTS adm_auditoria (
+CREATE TABLE IF NOT EXISTS TB_CH_PR_CHBD001_AUDITORIA (
     id              INTEGER NOT NULL,
     registrado_en   TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
     usuario_id      INTEGER,
@@ -156,18 +157,18 @@ CREATE TABLE IF NOT EXISTS adm_auditoria (
     accion          TEXT    NOT NULL,              -- login_ok, login_fallido, usuario_creado, exportacion...
     detalle         TEXT,
     ip              TEXT,
-    CONSTRAINT pk_adm_auditoria PRIMARY KEY (id AUTOINCREMENT),
-    CONSTRAINT fk_adm_auditoria_usuario FOREIGN KEY (usuario_id) REFERENCES adm_usuario (id) ON DELETE SET NULL
+    CONSTRAINT PK_CHBD001_AUDITORIA PRIMARY KEY (id AUTOINCREMENT),
+    CONSTRAINT FK_CHBD001_AUDITORIA_USUARIO FOREIGN KEY (usuario_id) REFERENCES TB_CH_PR_CHBD001_USUARIO (id) ON DELETE SET NULL
 );
-CREATE INDEX IF NOT EXISTS ix_adm_auditoria_registrado_en ON adm_auditoria (registrado_en);
+CREATE INDEX IF NOT EXISTS IX_CHBD001_AUDITORIA_REGISTRADO_EN ON TB_CH_PR_CHBD001_AUDITORIA (registrado_en);
 
 -- =====================================================================
 --  VISTAS
 -- =====================================================================
 
 -- Una fila por visita con todos sus datos: reportes y exportación a Excel
-DROP VIEW IF EXISTS vw_registro_visita;
-CREATE VIEW vw_registro_visita AS
+DROP VIEW IF EXISTS VW_CH_PR_CHBD001_REGISTRO_VISITA;
+CREATE VIEW VW_CH_PR_CHBD001_REGISTRO_VISITA AS
 SELECT
     v.id                     AS visita_id,
     v.inicio_en,
@@ -191,7 +192,7 @@ SELECT
     v.minutos_otorgados,
     v.estado,
     v.expira_en
-FROM wifi_visita v
-JOIN wifi_visitante p          ON p.id  = v.visitante_id
-LEFT JOIN wifi_dispositivo d   ON d.id  = v.dispositivo_id
-LEFT JOIN wifi_punto_acceso pa ON pa.id = v.punto_acceso_id;
+FROM TB_CH_PR_CHBD001_VISITA v
+JOIN TB_CH_PR_CHBD001_VISITANTE p          ON p.id  = v.visitante_id
+LEFT JOIN TB_CH_PR_CHBD001_DISPOSITIVO d   ON d.id  = v.dispositivo_id
+LEFT JOIN TB_CH_PR_CHBD001_PUNTO_ACCESO pa ON pa.id = v.punto_acceso_id;

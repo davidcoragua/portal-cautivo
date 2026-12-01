@@ -30,7 +30,7 @@ AREAS = {
 }
 CLAVE_MIN = 10
 F_VISITA = "date(v.inicio_en, '-5 hours') BETWEEN ? AND ?"  # filtro por fecha en hora de Lima
-J_ANTENA = "wifi_visita v JOIN wifi_punto_acceso pa ON pa.id = v.punto_acceso_id"  # visitas con su antena
+J_ANTENA = "TB_CH_PR_CHBD001_VISITA v JOIN TB_CH_PR_CHBD001_PUNTO_ACCESO pa ON pa.id = v.punto_acceso_id"  # visitas con su antena
 
 CABECERAS_SEGURIDAD = {
     "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
@@ -146,9 +146,9 @@ class Admin:
         """Usado por el arranque y por `python -m portal crear-admin` (siempre deja la cuenta activa)."""
         with self.bd.conexion() as c:
             c.execute(
-                """INSERT INTO adm_usuario (codigo, nombre, clave_hash, rol) VALUES (?, ?, ?, ?)
+                """INSERT INTO TB_CH_PR_CHBD001_USUARIO (codigo, nombre, clave_hash, rol) VALUES (?, ?, ?, ?)
                    ON CONFLICT (codigo) DO UPDATE SET clave_hash = excluded.clave_hash, rol = excluded.rol,
-                       nombre = CASE WHEN excluded.nombre <> '' THEN excluded.nombre ELSE adm_usuario.nombre END,
+                       nombre = CASE WHEN excluded.nombre <> '' THEN excluded.nombre ELSE TB_CH_PR_CHBD001_USUARIO.nombre END,
                        es_activo = 1, debe_cambiar_clave = 0""",
                 (usuario.strip(), nombre.strip() or usuario.strip().capitalize(), hash_clave(clave), rol),
             )
@@ -156,7 +156,7 @@ class Admin:
     # ---------- auditoría ----------
     def auditar(self, accion: str, detalle: str = "", ip: str = "", usuario=None, codigo: str = "") -> None:
         with self.bd.conexion() as c:
-            c.execute("INSERT INTO adm_auditoria (usuario_id, codigo_usuario, accion, detalle, ip) VALUES (?, ?, ?, ?, ?)",
+            c.execute("INSERT INTO TB_CH_PR_CHBD001_AUDITORIA (usuario_id, codigo_usuario, accion, detalle, ip) VALUES (?, ?, ?, ?, ?)",
                       (usuario["id"] if usuario else None, (usuario["usuario"] if usuario else codigo)[:60],
                        accion, detalle[:300], ip))
 
@@ -164,7 +164,7 @@ class Admin:
         with self.bd.conexion() as c:
             return [dict(f) for f in c.execute(
                 "SELECT registrado_en AS fecha, codigo_usuario AS usuario, accion, detalle, ip "
-                "FROM adm_auditoria ORDER BY id DESC LIMIT ?", (limite,))]
+                "FROM TB_CH_PR_CHBD001_AUDITORIA ORDER BY id DESC LIMIT ?", (limite,))]
 
     # ---------- gestión de colaboradores ----------
     def listar_usuarios(self) -> list[dict]:
@@ -172,7 +172,7 @@ class Admin:
             return [dict(f) for f in c.execute(
                 """SELECT id, codigo AS usuario, nombre, rol, es_activo AS activo, debe_cambiar_clave AS debe_cambiar,
                           creado_en, ultimo_acceso_en AS ultimo_acceso
-                   FROM adm_usuario ORDER BY es_activo DESC, rol, nombre COLLATE NOCASE""")]
+                   FROM TB_CH_PR_CHBD001_USUARIO ORDER BY es_activo DESC, rol, nombre COLLATE NOCASE""")]
 
     @staticmethod
     def _validar_clave(clave: str, codigo: str) -> str | None:
@@ -196,16 +196,16 @@ class Admin:
         if error:
             return error
         with self.bd.conexion() as c:
-            if c.execute("SELECT 1 FROM adm_usuario WHERE codigo = ?", (codigo,)).fetchone():
+            if c.execute("SELECT 1 FROM TB_CH_PR_CHBD001_USUARIO WHERE codigo = ?", (codigo,)).fetchone():
                 return f"Ya existe una cuenta con el código {codigo}."
-            c.execute("INSERT INTO adm_usuario (codigo, nombre, clave_hash, rol, debe_cambiar_clave) VALUES (?, ?, ?, ?, 1)",
+            c.execute("INSERT INTO TB_CH_PR_CHBD001_USUARIO (codigo, nombre, clave_hash, rol, debe_cambiar_clave) VALUES (?, ?, ?, ?, 1)",
                       (codigo, nombre, hash_clave(clave), rol))
         self.auditar("usuario_creado", f"{codigo} · {nombre} · {AREAS[rol]}", ip, quien)
         return None
 
     def actualizar_usuario(self, quien, uid: int, datos: dict, ip: str) -> str | None:
         with self.bd.conexion() as c:
-            u = c.execute("SELECT id, codigo AS usuario, rol, es_activo AS activo FROM adm_usuario WHERE id = ?", (uid,)).fetchone()
+            u = c.execute("SELECT id, codigo AS usuario, rol, es_activo AS activo FROM TB_CH_PR_CHBD001_USUARIO WHERE id = ?", (uid,)).fetchone()
             if not u:
                 return "La cuenta no existe."
             cambios, detalle, cerrar_sesiones = {}, [], False
@@ -239,19 +239,19 @@ class Admin:
                 return None
             # Nunca dejar el panel sin al menos una cuenta activa de Soporte
             queda_soporte = c.execute(
-                "SELECT COUNT(*) FROM adm_usuario WHERE rol = 'soporte' AND es_activo = 1 AND id <> ?", (uid,)).fetchone()[0]
+                "SELECT COUNT(*) FROM TB_CH_PR_CHBD001_USUARIO WHERE rol = 'soporte' AND es_activo = 1 AND id <> ?", (uid,)).fetchone()[0]
             sera_soporte = cambios.get("rol", u["rol"]) == "soporte" and cambios.get("es_activo", u["activo"]) == 1
             if not queda_soporte and not sera_soporte:
                 return "Debe quedar al menos una cuenta activa de Soporte, Redes y Telecomunicaciones."
-            c.execute(f"UPDATE adm_usuario SET {', '.join(k + ' = ?' for k in cambios)} WHERE id = ?", [*cambios.values(), uid])
+            c.execute(f"UPDATE TB_CH_PR_CHBD001_USUARIO SET {', '.join(k + ' = ?' for k in cambios)} WHERE id = ?", [*cambios.values(), uid])
             if cerrar_sesiones:
-                c.execute("DELETE FROM adm_sesion WHERE usuario_id = ?", (uid,))
+                c.execute("DELETE FROM TB_CH_PR_CHBD001_SESION WHERE usuario_id = ?", (uid,))
         self.auditar("usuario_modificado", f"{u['usuario']}: " + ", ".join(detalle), ip, quien)
         return None
 
     def cambiar_mi_clave(self, quien, actual: str, nueva: str, ip: str, token: str) -> str | None:
         with self.bd.conexion() as c:
-            fila = c.execute("SELECT clave_hash FROM adm_usuario WHERE id = ?", (quien["id"],)).fetchone()
+            fila = c.execute("SELECT clave_hash FROM TB_CH_PR_CHBD001_USUARIO WHERE id = ?", (quien["id"],)).fetchone()
         if not fila or not verificar_clave(actual, fila["clave_hash"]):
             return "La contraseña actual no es correcta."
         if actual == nueva:
@@ -260,15 +260,15 @@ class Admin:
         if error:
             return error
         with self.bd.conexion() as c:
-            c.execute("UPDATE adm_usuario SET clave_hash = ?, debe_cambiar_clave = 0 WHERE id = ?", (hash_clave(nueva), quien["id"]))
+            c.execute("UPDATE TB_CH_PR_CHBD001_USUARIO SET clave_hash = ?, debe_cambiar_clave = 0 WHERE id = ?", (hash_clave(nueva), quien["id"]))
             # cierra las demás sesiones abiertas de esta persona (otros equipos)
-            c.execute("DELETE FROM adm_sesion WHERE usuario_id = ? AND token_hash <> ?", (quien["id"], _sha(token)))
+            c.execute("DELETE FROM TB_CH_PR_CHBD001_SESION WHERE usuario_id = ? AND token_hash <> ?", (quien["id"], _sha(token)))
         self.auditar("clave_cambiada", "cambió su propia contraseña", ip, quien)
         return None
 
     def asegurar_admin_inicial(self) -> None:
         with self.bd.conexion() as c:
-            hay = c.execute("SELECT COUNT(*) FROM adm_usuario").fetchone()[0]
+            hay = c.execute("SELECT COUNT(*) FROM TB_CH_PR_CHBD001_USUARIO").fetchone()[0]
         if hay:
             return
         if self.cfg.admin_clave:
@@ -284,7 +284,7 @@ class Admin:
         if espera:
             return None, f"Demasiados intentos. Vuelve a intentarlo en {max(1, espera // 60)} min."
         with self.bd.conexion() as c:
-            fila = c.execute("SELECT id, codigo AS usuario, clave_hash, es_activo AS activo FROM adm_usuario WHERE codigo = ?",
+            fila = c.execute("SELECT id, codigo AS usuario, clave_hash, es_activo AS activo FROM TB_CH_PR_CHBD001_USUARIO WHERE codigo = ?",
                              (usuario,)).fetchone()
         ok = verificar_clave(clave, fila["clave_hash"] if fila else _HASH_FALSO) and bool(fila) and fila["activo"] == 1
         if not ok:
@@ -297,10 +297,10 @@ class Admin:
         token = secrets.token_urlsafe(32)
         ahora = _ahora()
         with self.bd.conexion() as c:
-            c.execute("DELETE FROM adm_sesion WHERE expira_en < ?", (_iso(ahora),))
-            c.execute("INSERT INTO adm_sesion (token_hash, usuario_id, ip, user_agent, expira_en) VALUES (?, ?, ?, ?, ?)",
+            c.execute("DELETE FROM TB_CH_PR_CHBD001_SESION WHERE expira_en < ?", (_iso(ahora),))
+            c.execute("INSERT INTO TB_CH_PR_CHBD001_SESION (token_hash, usuario_id, ip, user_agent, expira_en) VALUES (?, ?, ?, ?, ?)",
                       (_sha(token), fila["id"], ip, ua[:300], _iso(ahora + DURACION_SESION)))
-            c.execute("UPDATE adm_usuario SET ultimo_acceso_en = ? WHERE id = ?", (_iso(ahora), fila["id"]))
+            c.execute("UPDATE TB_CH_PR_CHBD001_USUARIO SET ultimo_acceso_en = ? WHERE id = ?", (_iso(ahora), fila["id"]))
         log.info("✔ Ingreso al panel: %s desde %s", usuario, ip)
         self.auditar("login_ok", "ingresó al panel", ip, fila)
         return token, ""
@@ -312,7 +312,7 @@ class Admin:
             return c.execute(
                 """SELECT u.id, u.codigo AS usuario, u.nombre, u.rol, u.debe_cambiar_clave AS debe_cambiar,
                           u.ultimo_acceso_en AS ultimo_acceso
-                   FROM adm_sesion s JOIN adm_usuario u ON u.id = s.usuario_id
+                   FROM TB_CH_PR_CHBD001_SESION s JOIN TB_CH_PR_CHBD001_USUARIO u ON u.id = s.usuario_id
                    WHERE s.token_hash = ? AND s.expira_en > ? AND u.es_activo = 1""",
                 (_sha(token), _iso(_ahora())),
             ).fetchone()
@@ -320,7 +320,7 @@ class Admin:
     def cerrar_sesion(self, token: str | None) -> None:
         if token:
             with self.bd.conexion() as c:
-                c.execute("DELETE FROM adm_sesion WHERE token_hash = ?", (_sha(token),))
+                c.execute("DELETE FROM TB_CH_PR_CHBD001_SESION WHERE token_hash = ?", (_sha(token),))
 
     # ---------- métricas ----------
     def _kpis(self, c, d: str, h: str) -> dict:
@@ -329,9 +329,9 @@ class Admin:
                                  COALESCE(SUM(estado = 'error'), 0) AS errores,
                                  COUNT(DISTINCT CASE WHEN procedencia_tipo = 'pais' THEN visitante_id END) AS extranjeros,
                                  COALESCE(SUM(minutos_otorgados), 0) AS minutos
-                          FROM wifi_visita v WHERE {F_VISITA}""", (d, h)).fetchone()
-        nuevos = c.execute("SELECT COUNT(*) FROM wifi_visitante WHERE date(creado_en, '-5 hours') BETWEEN ? AND ?", (d, h)).fetchone()[0]
-        promos = c.execute(f"""SELECT COUNT(DISTINCT p.id) FROM wifi_visita v JOIN wifi_visitante p ON p.id = v.visitante_id
+                          FROM TB_CH_PR_CHBD001_VISITA v WHERE {F_VISITA}""", (d, h)).fetchone()
+        nuevos = c.execute("SELECT COUNT(*) FROM TB_CH_PR_CHBD001_VISITANTE WHERE date(creado_en, '-5 hours') BETWEEN ? AND ?", (d, h)).fetchone()[0]
+        promos = c.execute(f"""SELECT COUNT(DISTINCT p.id) FROM TB_CH_PR_CHBD001_VISITA v JOIN TB_CH_PR_CHBD001_VISITANTE p ON p.id = v.visitante_id
                                WHERE {F_VISITA} AND p.acepta_promociones = 1""", (d, h)).fetchone()[0]
         unicos = r["unicos"]
         return {
@@ -350,9 +350,9 @@ class Admin:
 
             por_dia = {f["dia"]: f for f in c.execute(f"""
                 SELECT date(v.inicio_en, '-5 hours') AS dia, COUNT(*) AS visitas, COUNT(DISTINCT visitante_id) AS visitantes
-                FROM wifi_visita v WHERE {F_VISITA} GROUP BY dia""", (d, h))}
+                FROM TB_CH_PR_CHBD001_VISITA v WHERE {F_VISITA} GROUP BY dia""", (d, h))}
             nuevos_dia = {f[0]: f[1] for f in c.execute(
-                "SELECT date(creado_en, '-5 hours'), COUNT(*) FROM wifi_visitante WHERE date(creado_en, '-5 hours') BETWEEN ? AND ? GROUP BY 1", (d, h))}
+                "SELECT date(creado_en, '-5 hours'), COUNT(*) FROM TB_CH_PR_CHBD001_VISITANTE WHERE date(creado_en, '-5 hours') BETWEEN ? AND ? GROUP BY 1", (d, h))}
             serie = []
             for i in range(dias):
                 dia = (d0 + timedelta(days=i)).isoformat()
@@ -361,32 +361,32 @@ class Admin:
                               "visitantes": f["visitantes"] if f else 0, "nuevos": nuevos_dia.get(dia, 0)})
 
             horas = [0] * 24
-            for f in c.execute(f"SELECT CAST(strftime('%H', v.inicio_en, '-5 hours') AS INTEGER), COUNT(*) FROM wifi_visita v WHERE {F_VISITA} GROUP BY 1", (d, h)):
+            for f in c.execute(f"SELECT CAST(strftime('%H', v.inicio_en, '-5 hours') AS INTEGER), COUNT(*) FROM TB_CH_PR_CHBD001_VISITA v WHERE {F_VISITA} GROUP BY 1", (d, h)):
                 horas[f[0]] = f[1]
             semana = [0] * 7  # 0 = domingo
-            for f in c.execute(f"SELECT CAST(strftime('%w', v.inicio_en, '-5 hours') AS INTEGER), COUNT(*) FROM wifi_visita v WHERE {F_VISITA} GROUP BY 1", (d, h)):
+            for f in c.execute(f"SELECT CAST(strftime('%w', v.inicio_en, '-5 hours') AS INTEGER), COUNT(*) FROM TB_CH_PR_CHBD001_VISITA v WHERE {F_VISITA} GROUP BY 1", (d, h)):
                 semana[f[0]] = f[1]
 
             tipos = {f[0]: f[1] for f in c.execute(
-                f"SELECT procedencia_tipo, COUNT(DISTINCT visitante_id) FROM wifi_visita v WHERE {F_VISITA} GROUP BY 1", (d, h))}
+                f"SELECT procedencia_tipo, COUNT(DISTINCT visitante_id) FROM TB_CH_PR_CHBD001_VISITA v WHERE {F_VISITA} GROUP BY 1", (d, h))}
             top = [dict(f) for f in c.execute(f"""
                 SELECT procedencia AS nombre, procedencia_tipo AS tipo, COUNT(*) AS visitas
-                FROM wifi_visita v WHERE {F_VISITA} GROUP BY procedencia, procedencia_tipo ORDER BY visitas DESC LIMIT 10""", (d, h))]
+                FROM TB_CH_PR_CHBD001_VISITA v WHERE {F_VISITA} GROUP BY procedencia, procedencia_tipo ORDER BY visitas DESC LIMIT 10""", (d, h))]
             aps = [dict(f) for f in c.execute(f"""
                 SELECT COALESCE(pa.nombre, pa.mac, 'Sin antena') AS nombre, COUNT(*) AS visitas
-                FROM wifi_visita v LEFT JOIN wifi_punto_acceso pa ON pa.id = v.punto_acceso_id
+                FROM TB_CH_PR_CHBD001_VISITA v LEFT JOIN TB_CH_PR_CHBD001_PUNTO_ACCESO pa ON pa.id = v.punto_acceso_id
                 WHERE {F_VISITA} GROUP BY 1 ORDER BY visitas DESC LIMIT 8""", (d, h))]
             docs = {f[0]: f[1] for f in c.execute(f"""
-                SELECT p.tipo_documento, COUNT(DISTINCT p.id) FROM wifi_visita v JOIN wifi_visitante p ON p.id = v.visitante_id
+                SELECT p.tipo_documento, COUNT(DISTINCT p.id) FROM TB_CH_PR_CHBD001_VISITA v JOIN TB_CH_PR_CHBD001_VISITANTE p ON p.id = v.visitante_id
                 WHERE {F_VISITA} GROUP BY 1""", (d, h))}
             sistemas: dict[str, int] = defaultdict(int)
-            for f in c.execute(f"SELECT user_agent FROM wifi_visita v WHERE {F_VISITA}", (d, h)):
+            for f in c.execute(f"SELECT user_agent FROM TB_CH_PR_CHBD001_VISITA v WHERE {F_VISITA}", (d, h)):
                 sistemas[_sistema(f[0])] += 1
             recientes = [dict(f) for f in c.execute(f"""
                 SELECT p.id, p.nombre, p.apellido, v.procedencia, v.procedencia_tipo, v.inicio_en AS inicio, v.estado,
                        COALESCE(ap.nombre, '') AS ap
-                FROM wifi_visita v JOIN wifi_visitante p ON p.id = v.visitante_id
-                LEFT JOIN wifi_punto_acceso ap ON ap.id = v.punto_acceso_id
+                FROM TB_CH_PR_CHBD001_VISITA v JOIN TB_CH_PR_CHBD001_VISITANTE p ON p.id = v.visitante_id
+                LEFT JOIN TB_CH_PR_CHBD001_PUNTO_ACCESO ap ON ap.id = v.punto_acceso_id
                 ORDER BY v.inicio_en DESC LIMIT 8""")]
         return {
             "rango": {"desde": d, "hasta": h, "dias": dias, "previoDesde": pd, "previoHasta": ph},
@@ -413,7 +413,7 @@ class Admin:
                              OR p.correo LIKE ? ESCAPE '\\' OR p.celular LIKE ? ESCAPE '\\')""")
             args += [patron] * 4
         if g("tipo") in ("local", "region", "pais"):
-            donde.append("EXISTS (SELECT 1 FROM wifi_visita x WHERE x.visitante_id = p.id AND x.procedencia_tipo = ?)")
+            donde.append("EXISTS (SELECT 1 FROM TB_CH_PR_CHBD001_VISITA x WHERE x.visitante_id = p.id AND x.procedencia_tipo = ?)")
             args.append(g("tipo"))
         if g("promos") in ("0", "1"):
             donde.append("p.acepta_promociones = ?")
@@ -421,45 +421,45 @@ class Admin:
         if g("recurrentes") == "1":
             donde.append("s.n > 1")
         if FECHA_RE.match(g("desde")) and FECHA_RE.match(g("hasta")):
-            donde.append("EXISTS (SELECT 1 FROM wifi_visita v WHERE v.visitante_id = p.id AND " + F_VISITA + ")")
+            donde.append("EXISTS (SELECT 1 FROM TB_CH_PR_CHBD001_VISITA v WHERE v.visitante_id = p.id AND " + F_VISITA + ")")
             args += [g("desde"), g("hasta")]
         orden = {
             "reciente": "s.ultima DESC", "visitas": "s.n DESC, s.ultima DESC",
             "nombre": "p.nombre COLLATE NOCASE, p.apellido COLLATE NOCASE", "antiguos": "s.primera ASC",
         }.get(g("orden"), "s.ultima DESC")
-        base = """FROM wifi_visitante p
+        base = """FROM TB_CH_PR_CHBD001_VISITANTE p
                   JOIN (SELECT visitante_id, COUNT(*) AS n, MAX(inicio_en) AS ultima, MIN(inicio_en) AS primera
-                        FROM wifi_visita GROUP BY visitante_id) s ON s.visitante_id = p.id"""
+                        FROM TB_CH_PR_CHBD001_VISITA GROUP BY visitante_id) s ON s.visitante_id = p.id"""
         where = (" WHERE " + " AND ".join(donde)) if donde else ""
         with self.bd.conexion() as c:
             total = c.execute(f"SELECT COUNT(*) {base}{where}", args).fetchone()[0]
             filas = [dict(f) for f in c.execute(f"""
                 SELECT p.id, p.nombre, p.apellido, p.tipo_documento, p.numero_documento, p.correo, p.celular,
                        p.acepta_promociones, s.n AS visitas, s.ultima, s.primera,
-                       (SELECT procedencia FROM wifi_visita WHERE visitante_id = p.id ORDER BY inicio_en DESC LIMIT 1) AS procedencia,
-                       (SELECT procedencia_tipo FROM wifi_visita WHERE visitante_id = p.id ORDER BY inicio_en DESC LIMIT 1) AS procedencia_tipo
+                       (SELECT procedencia FROM TB_CH_PR_CHBD001_VISITA WHERE visitante_id = p.id ORDER BY inicio_en DESC LIMIT 1) AS procedencia,
+                       (SELECT procedencia_tipo FROM TB_CH_PR_CHBD001_VISITA WHERE visitante_id = p.id ORDER BY inicio_en DESC LIMIT 1) AS procedencia_tipo
                 {base}{where} ORDER BY {orden} LIMIT ? OFFSET ?""", [*args, por_pagina, (pagina - 1) * por_pagina])]
         return {"total": total, "pagina": pagina, "porPagina": por_pagina, "clientes": filas}
 
     def cliente(self, cid: int) -> dict | None:
         with self.bd.conexion() as c:
-            p = c.execute("SELECT * FROM wifi_visitante WHERE id = ?", (cid,)).fetchone()
+            p = c.execute("SELECT * FROM TB_CH_PR_CHBD001_VISITANTE WHERE id = ?", (cid,)).fetchone()
             if not p:
                 return None
             visitas = [dict(f) for f in c.execute("""
                 SELECT v.id, v.inicio_en AS inicio, v.expira_en, v.estado, v.procedencia, v.procedencia_tipo, v.ssid, v.ip,
                        v.minutos_otorgados, v.user_agent, ap.mac AS ap_mac, COALESCE(ap.nombre, '') AS ap, d.mac AS mac
-                FROM wifi_visita v LEFT JOIN wifi_punto_acceso ap ON ap.id = v.punto_acceso_id
-                LEFT JOIN wifi_dispositivo d ON d.id = v.dispositivo_id
+                FROM TB_CH_PR_CHBD001_VISITA v LEFT JOIN TB_CH_PR_CHBD001_PUNTO_ACCESO ap ON ap.id = v.punto_acceso_id
+                LEFT JOIN TB_CH_PR_CHBD001_DISPOSITIVO d ON d.id = v.dispositivo_id
                 WHERE v.visitante_id = ? ORDER BY v.inicio_en DESC LIMIT 100""", (cid,))]
             for v in visitas:
                 v["sistema"] = _sistema(v.pop("user_agent"))
             dispositivos = [dict(f) for f in c.execute(
                 "SELECT mac, primera_conexion_en AS primera_conexion, ultima_conexion_en AS ultima_conexion "
-                "FROM wifi_dispositivo WHERE visitante_id = ? ORDER BY ultima_conexion_en DESC", (cid,))]
+                "FROM TB_CH_PR_CHBD001_DISPOSITIVO WHERE visitante_id = ? ORDER BY ultima_conexion_en DESC", (cid,))]
             consentimientos = [dict(f) for f in c.execute(
                 "SELECT tipo, es_aceptado AS aceptado, version_terminos, ip, registrado_en AS fecha "
-                "FROM wifi_consentimiento WHERE visitante_id = ? ORDER BY registrado_en DESC LIMIT 20", (cid,))]
+                "FROM TB_CH_PR_CHBD001_CONSENTIMIENTO WHERE visitante_id = ? ORDER BY registrado_en DESC LIMIT 20", (cid,))]
         return {"cliente": dict(p), "visitas": visitas, "dispositivos": dispositivos, "consentimientos": consentimientos}
 
     # ---------- antenas (puntos de acceso) ----------
@@ -472,7 +472,7 @@ class Admin:
             aps = {f["mac"]: {"mac": f["mac"], "nombre": f["nombre"], "zona": f["zona"], "registrada": f["creado_en"],
                               "visitas": 0, "clientes": 0, "extranjeros": 0, "nuevos": 0, "previo": 0,
                               "horas": [0] * 24, "semana": [0] * 7, "serie": [0] * dias, "ultima": None}
-                   for f in c.execute("SELECT mac, nombre, zona, creado_en FROM wifi_punto_acceso")}
+                   for f in c.execute("SELECT mac, nombre, zona, creado_en FROM TB_CH_PR_CHBD001_PUNTO_ACCESO")}
 
             def ap(mac):
                 return aps.setdefault(mac, {"mac": mac, "nombre": None, "zona": None, "registrada": None, "visitas": 0,
@@ -483,8 +483,8 @@ class Admin:
                 SELECT pa.mac AS ap_mac, COUNT(*) AS visitas, COUNT(DISTINCT v.visitante_id) AS clientes,
                        COUNT(DISTINCT CASE WHEN v.procedencia_tipo = 'pais' THEN v.visitante_id END) AS extranjeros,
                        COUNT(DISTINCT CASE WHEN date(p.creado_en, '-5 hours') BETWEEN ? AND ? THEN p.id END) AS nuevos
-                FROM wifi_visita v JOIN wifi_visitante p ON p.id = v.visitante_id
-                JOIN wifi_punto_acceso pa ON pa.id = v.punto_acceso_id
+                FROM TB_CH_PR_CHBD001_VISITA v JOIN TB_CH_PR_CHBD001_VISITANTE p ON p.id = v.visitante_id
+                JOIN TB_CH_PR_CHBD001_PUNTO_ACCESO pa ON pa.id = v.punto_acceso_id
                 WHERE {F_VISITA} GROUP BY pa.mac""", (d, h, d, h)):
                 a = ap(f["ap_mac"])
                 a.update(visitas=f["visitas"], clientes=f["clientes"], extranjeros=f["extranjeros"], nuevos=f["nuevos"])
@@ -503,7 +503,7 @@ class Admin:
                                    FROM {J_ANTENA} WHERE {F_VISITA} GROUP BY 1, 2""", (d, h)):
                 if f[1] in indice:
                     ap(f[0])["serie"][indice[f[1]]] = f[2]
-            sin_ap = c.execute(f"SELECT COUNT(*) FROM wifi_visita v WHERE {F_VISITA} AND v.punto_acceso_id IS NULL", (d, h)).fetchone()[0]
+            sin_ap = c.execute(f"SELECT COUNT(*) FROM TB_CH_PR_CHBD001_VISITA v WHERE {F_VISITA} AND v.punto_acceso_id IS NULL", (d, h)).fetchone()[0]
         lista = sorted(aps.values(), key=lambda a: (-a["visitas"], a["nombre"] or "~"))
         total = sum(a["visitas"] for a in lista)
         for a in lista:
@@ -522,7 +522,7 @@ class Admin:
         if not nombre:
             return "Ponle un nombre a la antena"
         with self.bd.conexion() as c:
-            c.execute("""INSERT INTO wifi_punto_acceso (mac, nombre, zona) VALUES (?, ?, ?)
+            c.execute("""INSERT INTO TB_CH_PR_CHBD001_PUNTO_ACCESO (mac, nombre, zona) VALUES (?, ?, ?)
                          ON CONFLICT (mac) DO UPDATE SET nombre = excluded.nombre, zona = excluded.zona""",
                       (mac, nombre, zona or None))
         log.info("✔ Antena %s → %s (%s)", mac, nombre, zona or "sin zona")
