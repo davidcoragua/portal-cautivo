@@ -75,7 +75,7 @@ def leer_config() -> Config:
         host=e("HOST", "0.0.0.0"),
         admin_puerto=_int("ADMIN_PORT", 8088),
         admin_host=e("ADMIN_HOST") or e("HOST", "0.0.0.0"),
-        carpeta_publica=RAIZ / "public",
+        carpeta_publica=RAIZ / "web" / "portal-wifi",
         ruta_bd=Path(e("DB_PATH")) if e("DB_PATH") else _ruta_bd(datos),
         minutos_invitado=_int("GUEST_MINUTES", 240),
         subida_kbps=_int("GUEST_UP_KBPS", 0),

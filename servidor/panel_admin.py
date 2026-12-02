@@ -16,7 +16,7 @@ from urllib.parse import parse_qs, urlsplit
 
 log = logging.getLogger("portal.admin")
 
-WEB = Path(__file__).with_name("admin_web")
+WEB = Path(__file__).resolve().parent.parent / "web" / "panel-admin"
 COOKIE = "castillo_admin"
 DURACION_SESION = timedelta(hours=12)
 ITERACIONES = 600_000
@@ -143,7 +143,7 @@ class Admin:
 
     # ---------- usuarios ----------
     def crear_o_actualizar(self, usuario: str, clave: str, nombre: str = "", rol: str = "soporte") -> None:
-        """Usado por el arranque y por `python -m portal crear-admin` (siempre deja la cuenta activa)."""
+        """Usado por el arranque y por `python -m servidor crear-admin` (siempre deja la cuenta activa)."""
         with self.bd.conexion() as c:
             c.execute(
                 """INSERT INTO TB_CH_PR_CHBD001_USUARIO (codigo, nombre, clave_hash, rol) VALUES (?, ?, ?, ?)
@@ -275,7 +275,7 @@ class Admin:
             self.crear_o_actualizar(self.cfg.admin_usuario, self.cfg.admin_clave, "Administrador")
             log.info('✔ Administrador inicial "%s" creado desde ADMIN_USER / ADMIN_PASS', self.cfg.admin_usuario)
         else:
-            log.warning("⚠ No hay administradores. Crea uno con:  python -m portal crear-admin <usuario>")
+            log.warning("⚠ No hay administradores. Crea uno con:  python -m servidor crear-admin <código>")
 
     # ---------- sesiones ----------
     def iniciar_sesion(self, usuario: str, clave: str, ip: str, ua: str) -> tuple[str | None, str]:

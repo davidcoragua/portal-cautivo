@@ -1,4 +1,4 @@
-"""Acceso a la base de datos SQLite del portal (esquema en schema.sql)."""
+"""Acceso a la base de datos BD_CH_PortalCautivo (esquema en base-de-datos/BD_CH_PortalCautivo.sql)."""
 from __future__ import annotations
 
 import csv
@@ -12,9 +12,9 @@ from pathlib import Path
 
 from .validacion import Registro
 
-log = logging.getLogger("portal.db")
+log = logging.getLogger("portal.base_datos")
 
-ESQUEMA = Path(__file__).with_name("schema.sql")
+ESQUEMA = Path(__file__).resolve().parent.parent / "base-de-datos" / "BD_CH_PortalCautivo.sql"
 LIMA = timezone(timedelta(hours=-5))  # Perú no usa horario de verano
 
 

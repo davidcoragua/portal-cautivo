@@ -4,7 +4,7 @@ Uso:
     python herramientas/datos_demo.py                     → crea data/demo.db (90 días, ~700 clientes)
     python herramientas/datos_demo.py --db otra.db --dias 180 --clientes 1500
 
-Nunca la uses sobre data/portal.db: todos los nombres, documentos y contactos son inventados.
+Nunca la uses sobre la base real (data/BD_CH_PortalCautivo.db): todos los nombres, documentos y contactos son inventados.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
-from portal.db import BaseDatos  # noqa: E402
+from servidor.base_datos import BaseDatos  # noqa: E402
 
 NOMBRES = ["María", "José", "Luis", "Rosa", "Carlos", "Ana", "Jorge", "Lucía", "Miguel", "Carmen", "Juan", "Sofía",
            "Diego", "Valeria", "Pedro", "Camila", "Andrés", "Daniela", "Ricardo", "Fernanda", "Martín", "Gabriela",
@@ -162,8 +162,8 @@ if __name__ == "__main__":
     ap.add_argument("--semilla", type=int, default=2026)
     a = ap.parse_args()
     destino = Path(a.db).resolve()
-    if destino.name == "portal.db":
-        sys.exit("✖ No uses esta herramienta sobre portal.db (la base real). Elige otro nombre, ej. demo.db")
+    if destino.name in ("portal.db", "BD_CH_PortalCautivo.db"):
+        sys.exit("✖ No uses esta herramienta sobre la base real. Elige otro nombre, ej. demo.db")
     for flujo in (sys.stdout, sys.stderr):
         try:
             flujo.reconfigure(encoding="utf-8", errors="replace")

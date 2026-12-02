@@ -1,7 +1,7 @@
 """Arranque y utilidades.
 
-  python -m portal                                            → inicia el servidor del portal
-  python -m portal crear-admin <código> "Nombre" [soporte|comercial]
+  python -m servidor                                          → inicia el portal y el panel
+  python -m servidor crear-admin <código> "Nombre" [soporte|comercial]
         → crea una cuenta del panel (o cambia su contraseña). Por defecto: soporte.
           soporte   = Soporte, Redes y Telecomunicaciones (acceso total)
           comercial = Área Comercial (métricas, clientes y Excel)
@@ -11,9 +11,9 @@ import sys
 
 
 def crear_admin(args: list[str]) -> None:
-    from .admin import AREAS, CODIGO_RE, Admin
+    from .panel_admin import AREAS, CODIGO_RE, Admin
     from .config import leer_config
-    from .db import BaseDatos
+    from .base_datos import BaseDatos
 
     if not args:
         sys.exit(__doc__)
@@ -46,6 +46,6 @@ for flujo in (sys.stdout, sys.stderr):
 if len(sys.argv) > 1 and sys.argv[1] == "crear-admin":
     crear_admin(sys.argv[2:])
 else:
-    from .servidor import ejecutar
+    from .servidor_http import ejecutar
 
     ejecutar()

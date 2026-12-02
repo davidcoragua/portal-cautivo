@@ -6,7 +6,7 @@
 | Código | **CHBD001** |
 | Motor | SQLite 3, incluido en Python |
 | Archivo | `data/BD_CH_PortalCautivo.db` (se crea solo al iniciar el servidor) |
-| Esquema | [`portal/schema.sql`](../portal/schema.sql) |
+| Esquema | [`BD_CH_PortalCautivo.sql`](BD_CH_PortalCautivo.sql) |
 
 ## Estándar de nomenclatura
 

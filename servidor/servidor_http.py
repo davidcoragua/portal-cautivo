@@ -4,7 +4,7 @@ Rutas:
   GET  /  y  /guest/s/<sitio>/     → portal (UniFi redirige a la segunda)
   POST /api/registro               → valida, guarda en la BD y autoriza en UniFi
   GET  /api/salud                  → estado del servidor
-  /admin/...                       → panel administrativo (ver admin.py)
+  /admin/...                       → panel administrativo (ver panel_admin.py)
 """
 from __future__ import annotations
 
@@ -21,9 +21,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from . import admin
+from . import panel_admin
 from .config import Config, leer_config
-from .db import BaseDatos
+from .base_datos import BaseDatos
 from .unifi import ClienteUniFi, UniFiError
 from .validacion import validar
 
@@ -64,7 +64,7 @@ class Portal:
     def __init__(self, cfg: Config):
         self.cfg = cfg
         self.bd = BaseDatos(cfg.ruta_bd)
-        self.admin = admin.Admin(self.bd, cfg)
+        self.admin = panel_admin.Admin(self.bd, cfg)
         self.admin.asegurar_admin_inicial()
         self.limite = LimiteIntentos()
         self.unifi = (ClienteUniFi(cfg.unifi_url, cfg.unifi_usuario, cfg.unifi_clave, cfg.unifi_sitio,
@@ -141,14 +141,14 @@ class Manejador(BaseHTTPRequestHandler):
                 if ruta == "/":
                     return self._enviar(302, extra={"Location": "/admin/"})
                 if es_admin:
-                    return admin.manejar_get(self, self.portal.admin, ruta)
+                    return panel_admin.manejar_get(self, self.portal.admin, ruta)
                 if ruta.startswith("/assets/img/"):  # logo y foto del login
                     return self._estatico(ruta)
                 return self._enviar(404, b"Not found")
             if es_admin:
                 if self.modo == "portal":  # el panel no existe en el puerto del WiFi
                     return self._enviar(404, b"Not found")
-                return admin.manejar_get(self, self.portal.admin, ruta)
+                return panel_admin.manejar_get(self, self.portal.admin, ruta)
             # /guest/s/default → /guest/s/default/ (para que las rutas relativas funcionen)
             if PREFIJO_GUEST.match(ruta) and PREFIJO_GUEST.sub("", ruta) == "":
                 q = urlsplit(self.path).query
@@ -164,7 +164,7 @@ class Manejador(BaseHTTPRequestHandler):
         ruta = urlsplit(self.path).path
         if ruta.startswith("/admin/api/") and self.modo != "portal":
             try:
-                return admin.manejar_post(self, self.portal.admin, ruta)
+                return panel_admin.manejar_post(self, self.portal.admin, ruta)
             except Exception:  # noqa: BLE001
                 log.exception("Error en %s", ruta)
                 return self._json(500, {"ok": False, "error": "Error interno"})

@@ -3,7 +3,7 @@
 --  Portal Cautivo WiFi · El Castillo de Chancay
 --  Motor: SQLite 3 (incluido en Python). Se crea sola al iniciar el servidor.
 --
---  Nomenclatura corporativa (ver docs/base-de-datos.md):
+--  Nomenclatura corporativa (ver base-de-datos/README.md):
 --    · Tablas:        TB_CH_PR_CHBD001_<NOMBRETABLA>     (nombre en singular y MAYÚSCULAS)
 --    · Vistas:        VW_CH_PR_CHBD001_<NOMBREVISTA>
 --    · Restricciones: PK_ / FK_ / UQ_ / CK_  + CHBD001_<TABLA>_<DETALLE>
