@@ -1,3 +1,9 @@
+<!--
+  Propiedad: Asociación Civil Castillo de Chancay
+  Ruc: 20601172420
+  Desarrollado por: David Coragua
+  Versión: V1.0
+-->
 # Pruebas
 
 ## Probar en tu computadora (sin UniFi)
@@ -23,11 +29,11 @@ probar a mano puedes poner cualquier MAC válida.
 Para no mezclar las pruebas con la base real, usa una base aparte:
 
 ```powershell
-$env:DB_PATH="data/pruebas.db"
+$env:DB_PATH="datos/pruebas.db"
 ```
 
 ## Probar con UniFi
 
 Completa `UNIFI_URL`, `UNIFI_USER` y `UNIFI_PASS` en `.env` y arranca con `python -m servidor`. Debe mostrar
-`✔ Conectado a UniFi`. Conéctate con un celular a la red de invitados: UniFi te llevará al portal y, al completar el
+`✔ Conectado a UniFi`. Conéctate con un celular a la red **«El Rey Invita»**: UniFi te llevará al portal y, al completar el
 formulario, tendrás internet.

@@ -1,4 +1,12 @@
-"""Acceso a la base de datos BD_CH_PortalCautivo (esquema en base-de-datos/BD_CH_PortalCautivo.sql)."""
+# Propiedad: Asociación Civil Castillo de Chancay
+# Ruc: 20601172420
+# Desarrollado por: David Coragua
+# Versión: V1.0
+
+"""Acceso a la base de datos BD_CH_PortalCautivo (esquema en base-de-datos/BD_CH_PortalCautivo.sql).
+
+OWASP A1: todas las sentencias usan parámetros (?). A3: el Excel neutraliza fórmulas (inyección CSV).
+"""
 from __future__ import annotations
 
 import csv
@@ -9,7 +17,7 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from .validacion import Registro
+from .validacion_formulario import Registro
 
 ESQUEMA = Path(__file__).resolve().parent.parent / "base-de-datos" / "BD_CH_PortalCautivo.sql"
 LIMA = timezone(timedelta(hours=-5))  # Perú no usa horario de verano
@@ -19,7 +27,7 @@ def ahora_utc() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-class BaseDatos:
+class AccesoDatos:
     def __init__(self, ruta: Path):
         self.ruta = Path(ruta)
         self.ruta.parent.mkdir(parents=True, exist_ok=True)

@@ -1,3 +1,8 @@
+# Propiedad: Asociación Civil Castillo de Chancay
+# Ruc: 20601172420
+# Desarrollado por: David Coragua
+# Versión: V1.0
+
 """Validación de los datos del formulario (mismas reglas que el frontend)."""
 from __future__ import annotations
 

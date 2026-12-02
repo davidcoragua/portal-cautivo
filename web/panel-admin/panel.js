@@ -1,3 +1,9 @@
+/*
+ * Propiedad: Asociación Civil Castillo de Chancay
+ * Ruc: 20601172420
+ * Desarrollado por: David Coragua
+ * Versión: V1.0
+ */
 (() => {
   "use strict";
   const G = window.Graficos;
@@ -327,7 +333,7 @@
     soporte: "Acceso total: además de todo lo comercial, gestiona antenas, cuentas de colaboradores y revisa el registro de actividad.",
   };
   const ACCIONES = {
-    login_ok: "Ingresó", login_fallido: "Intento fallido", usuario_creado: "Creó cuenta", usuario_modificado: "Modificó cuenta",
+    login_ok: "Ingresó", login_fallido: "Intento fallido", login_bloqueado: "Bloqueado por intentos", acceso_denegado: "Acceso denegado", usuario_creado: "Creó cuenta", usuario_modificado: "Modificó cuenta",
     clave_cambiada: "Cambió su contraseña", antena_guardada: "Editó antena", exportacion: "Descargó Excel",
   };
 
@@ -372,7 +378,7 @@
       </tr>`).join("");
     $("#tbodyAuditoria").innerHTML = a.eventos.length ? a.eventos.map((e) => `
       <tr><td>${fHora(e.fecha)}</td><td><b>${esc(e.usuario || "—")}</b></td>
-        <td><span class="badge ${e.accion === "login_fallido" ? "b-error" : e.accion === "login_ok" ? "b-ok" : "b-local"}">${esc(ACCIONES[e.accion] || e.accion)}</span></td>
+        <td><span class="badge ${["login_fallido", "login_bloqueado", "acceso_denegado"].includes(e.accion) ? "b-error" : e.accion === "login_ok" ? "b-ok" : "b-local"}">${esc(ACCIONES[e.accion] || e.accion)}</span></td>
         <td>${esc(e.detalle || "")}</td><td><small>${esc(e.ip || "")}</small></td></tr>`).join("")
       : '<tr><td colspan="5"><div class="vacio">Sin actividad registrada</div></td></tr>';
   }

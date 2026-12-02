@@ -1,3 +1,9 @@
+<!--
+  Propiedad: Asociación Civil Castillo de Chancay
+  Ruc: 20601172420
+  Desarrollado por: David Coragua
+  Versión: V1.0
+-->
 # Base de datos
 
 | Dato | Valor |
@@ -5,7 +11,7 @@
 | Nombre | **BD_CH_PortalCautivo** |
 | Código | **CHBD001** |
 | Motor | SQLite 3, incluido en Python |
-| Archivo | `data/BD_CH_PortalCautivo.db` (se crea solo al iniciar el servidor) |
+| Archivo | `datos/BD_CH_PortalCautivo.db` (se crea solo al iniciar el servidor) |
 | Esquema | [`BD_CH_PortalCautivo.sql`](BD_CH_PortalCautivo.sql) |
 
 ## Estándar de nomenclatura

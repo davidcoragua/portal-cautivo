@@ -1,6 +1,12 @@
+<!--
+  Propiedad: Asociación Civil Castillo de Chancay
+  Ruc: 20601172420
+  Desarrollado por: David Coragua
+  Versión: V1.0
+-->
 # Panel administrativo
 
-Dirección: **`http://<IP-del-servidor>:8088/admin`**. Se ingresa con el **código de colaborador** y la contraseña.
+Dirección: **`https://<IP-del-servidor>:8088/admin`** (o `http://` si aún no tiene certificado). Se ingresa con el **código de colaborador** y la contraseña.
 
 El panel tiene su propio puerto. En el puerto del WiFi (80) la ruta `/admin` no existe, así que los visitantes no
 pueden ni siquiera ver la pantalla de ingreso.
@@ -52,8 +58,9 @@ En la sección *Usuarios* también puedes restablecer contraseñas, desactivar l
 ## Seguridad
 
 - Contraseñas cifradas con PBKDF2-SHA256: mínimo 10 caracteres, con letras y números.
-- La sesión vence a las 12 horas, en una cookie `HttpOnly` y `SameSite=Strict`.
+- La sesión se cierra tras **30 minutos sin uso** (`ADMIN_IDLE_MINUTES`) y, como máximo, a las 12 horas. La cookie es `HttpOnly`, `SameSite=Strict` y `Secure` con HTTPS.
 - Tras 5 intentos fallidos, el acceso se bloquea 15 minutos.
 - Protección CSRF y cabeceras contra clickjacking.
 - Siempre queda al menos una cuenta activa de Soporte: nadie puede desactivarse ni quitarse el área a sí mismo.
-- Queda registro de auditoría: ingresos, intentos fallidos, cambios de cuentas y antenas, y descargas de Excel, con fecha e IP.
+- Queda registro de auditoría: ingresos, intentos fallidos, bloqueos, accesos denegados, cambios de cuentas y antenas, y descargas de Excel, con fecha e IP.
+- Detalle completo por riesgo OWASP: [seguridad-owasp.md](seguridad-owasp.md).

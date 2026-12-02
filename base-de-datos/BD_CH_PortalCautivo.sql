@@ -1,3 +1,8 @@
+-- Propiedad: Asociación Civil Castillo de Chancay
+-- Ruc: 20601172420
+-- Desarrollado por: David Coragua
+-- Versión: V1.0
+
 -- =====================================================================
 --  Base de datos: BD_CH_PortalCautivo          Código: CHBD001
 --  Portal Cautivo WiFi · El Castillo de Chancay

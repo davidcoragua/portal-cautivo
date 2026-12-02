@@ -1,10 +1,16 @@
+/*
+ * Propiedad: Asociación Civil Castillo de Chancay
+ * Ruc: 20601172420
+ * Desarrollado por: David Coragua
+ * Versión: V1.0
+ */
 /* =========================================================
    Portal Cautivo · El Castillo de Chancay
    ========================================================= */
 
-/* ---------- CONFIGURACIÓN (ajustar según el controlador WiFi) ---------- */
+/* ---------- CONFIGURACIÓN ---------- */
 const CONFIG = {
-  // Endpoint del servidor del portal (servidor/servidor_http.py)
+  // Endpoint del servidor del portal (servidor/registro_visitantes.py)
   submitUrl: "/api/registro",
   // A dónde ir tras conectarse si el controlador no envía ?url=
   redirectUrl: "https://www.google.com",
@@ -398,7 +404,7 @@ const CONFIG = {
   function celebrate(data, out) {
     if (out && out.minutos) {
       const m = out.minutos, txt = m >= 60 ? `${Math.round(m / 60 * 10) / 10} horas` : `${m} minutos`;
-      $(".step--done .step__lead").textContent = `Ya estás conectado al WiFi del castillo por ${txt}. ¡Disfruta tu visita!`;
+      $(".step--done .step__lead").textContent = `Ya estás conectado a «El Rey Invita» por ${txt}. ¡Disfruta tu visita!`;
     }
     const gate = $("#gate");
     $("#doneName").textContent = data.nombre.split(" ")[0];

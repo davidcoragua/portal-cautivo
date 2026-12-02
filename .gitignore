@@ -1,8 +1,13 @@
+# Propiedad: Asociación Civil Castillo de Chancay
+# Ruc: 20601172420
+# Desarrollado por: David Coragua
+# Versión: V1.0
+
 # --- Configuración con contraseñas (usar .env.example como plantilla)
 .env
 
 # --- Bases de datos: contienen datos personales de visitantes (Ley N.° 29733). Nunca se suben.
-data/
+datos/
 *.db
 *.db-wal
 *.db-shm
