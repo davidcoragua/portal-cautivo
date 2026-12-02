@@ -1,39 +1,33 @@
 # Pruebas
 
-## Probar sin una consola UniFi real
+## Probar en tu computadora (sin UniFi)
 
-Abre dos terminales en la carpeta del proyecto.
+Si arrancas el servidor **sin `UNIFI_URL`**, queda en **modo demo**:
+- El portal funciona completo.
+- Los registros se guardan en la base de datos con `estado = 'demo'`.
+- No se autoriza a nadie en la red.
 
-**Terminal 1:** UniFi simulado (usuario `portal`, clave `prueba123`, solo para pruebas):
-
-```bash
-python herramientas/mock_unifi.py
-```
-
-**Terminal 2:** el portal conectado al simulador (PowerShell):
+En la carpeta del proyecto (PowerShell):
 
 ```powershell
-$env:PORT="5500"; $env:UNIFI_URL="http://127.0.0.1:8443"; $env:UNIFI_USER="portal"; $env:UNIFI_PASS="prueba123"; python -m servidor
+$env:PORT="5500"; $env:ADMIN_PASS="una-clave-de-prueba-10"; python -m servidor
 ```
 
 Luego abre:
 - **Portal:** `http://localhost:5500/guest/s/default/?id=11:22:33:44:55:66&ap=f0:9f:c2:00:00:01&url=http://example.com/`
-- **Panel:** `http://localhost:8088/admin`
+- **Panel:** `http://localhost:8088/admin` (usuario `admin` y la clave que pusiste en `ADMIN_PASS`)
 
-Sin `UNIFI_URL` el servidor queda en **modo demo**: guarda los registros con `estado = 'demo'`, pero no autoriza a nadie.
+Los parámetros `id` (MAC del visitante) y `ap` (MAC de la antena) son los que agrega UniFi en producción. Al
+probar a mano puedes poner cualquier MAC válida.
 
-## Datos de demostración
-
-Para ver el panel con datos ficticios (700 clientes y unas 1000 visitas en las 5 antenas) sin tocar la base real:
-
-```bash
-python herramientas/datos_demo.py
-```
-
-Crea `data/demo.db`. Para arrancar con esa base (PowerShell):
+Para no mezclar las pruebas con la base real, usa una base aparte:
 
 ```powershell
-$env:PORT="5500"; $env:DB_PATH="data/demo.db"; $env:ADMIN_PASS="una-clave-de-prueba"; python -m servidor
+$env:DB_PATH="data/pruebas.db"
 ```
 
-La herramienta se niega a escribir sobre la base real (`BD_CH_PortalCautivo.db`).
+## Probar con UniFi
+
+Completa `UNIFI_URL`, `UNIFI_USER` y `UNIFI_PASS` en `.env` y arranca con `python -m servidor`. Debe mostrar
+`✔ Conectado a UniFi`. Conéctate con un celular a la red de invitados: UniFi te llevará al portal y, al completar el
+formulario, tendrás internet.

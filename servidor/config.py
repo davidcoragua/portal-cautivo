@@ -42,7 +42,6 @@ class Config:
     version_terminos: str
     admin_usuario: str
     admin_clave: str
-    confiar_proxy: bool
     unifi_url: str
     unifi_usuario: str
     unifi_clave: str
@@ -52,18 +51,6 @@ class Config:
 
 
 NOMBRE_BD = "BD_CH_PortalCautivo"  # código de la base: CHBD001
-
-
-def _ruta_bd(datos: Path) -> Path:
-    """data/BD_CH_PortalCautivo.db. Si solo existe el archivo de versiones anteriores (data/portal.db),
-    se copian sus datos al nuevo nombre; el archivo antiguo se conserva como respaldo."""
-    nueva, antigua = datos / f"{NOMBRE_BD}.db", datos / "portal.db"
-    if not nueva.exists() and antigua.exists():
-        import sqlite3
-        with sqlite3.connect(antigua) as origen, sqlite3.connect(nueva) as destino:
-            origen.backup(destino)
-        print(f"⚙ Base de datos copiada de {antigua.name} a {nueva.name} (el archivo anterior se conserva)", flush=True)
-    return nueva
 
 
 def leer_config() -> Config:
@@ -76,7 +63,7 @@ def leer_config() -> Config:
         admin_puerto=_int("ADMIN_PORT", 8088),
         admin_host=e("ADMIN_HOST") or e("HOST", "0.0.0.0"),
         carpeta_publica=RAIZ / "web" / "portal-wifi",
-        ruta_bd=Path(e("DB_PATH")) if e("DB_PATH") else _ruta_bd(datos),
+        ruta_bd=Path(e("DB_PATH") or datos / f"{NOMBRE_BD}.db"),
         minutos_invitado=_int("GUEST_MINUTES", 240),
         subida_kbps=_int("GUEST_UP_KBPS", 0),
         bajada_kbps=_int("GUEST_DOWN_KBPS", 0),
@@ -84,7 +71,6 @@ def leer_config() -> Config:
         version_terminos=e("TERMINOS_VERSION", "2026-11"),
         admin_usuario=e("ADMIN_USER", "admin"),
         admin_clave=e("ADMIN_PASS", ""),
-        confiar_proxy=e("TRUST_PROXY", "false").lower() == "true",
         unifi_url=e("UNIFI_URL", ""),
         unifi_usuario=e("UNIFI_USER", ""),
         unifi_clave=e("UNIFI_PASS", ""),

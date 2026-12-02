@@ -4,7 +4,7 @@
 
 /* ---------- CONFIGURACIÓN (ajustar según el controlador WiFi) ---------- */
 const CONFIG = {
-  // Endpoint del servidor del portal (server/server.js). null = demo sin servidor.
+  // Endpoint del servidor del portal (servidor/servidor_http.py)
   submitUrl: "/api/registro",
   // A dónde ir tras conectarse si el controlador no envía ?url=
   redirectUrl: "https://www.google.com",
@@ -46,7 +46,6 @@ const CONFIG = {
   function loadHd(i) {
     const s = slides[(i + slides.length) % slides.length];
     if (!s || !s.dataset.hd || s.dataset.hdState) return;
-    if (new URLSearchParams(location.search).get("hd") === "0") return; // ?hd=0 → fotos originales (para comparar)
     s.dataset.hdState = "loading";
     const src = new URL("assets/img/4k/" + s.dataset.hd + (s.dataset.hdV ? "?v=" + s.dataset.hdV : ""), document.baseURI).href;
     const img = new Image();
@@ -357,29 +356,23 @@ const CONFIG = {
       procedencia: origenValue(),
       aceptaTerminos: true,
       aceptaPromociones: form.promos.checked,
-      fecha: new Date().toISOString(),
-      // Parámetros que suele enviar el controlador (UniFi, Omada, MikroTik...)
-      dispositivo: { mac: params.id || params.mac || params.clientMac || null, ap: params.ap || params.apMac || null, ssid: params.ssid || null },
+      // Parámetros que UniFi agrega a la dirección del portal
+      dispositivo: { mac: params.id || null, ap: params.ap || null, ssid: params.ssid || null },
     };
 
     let out = null;
     try {
-      if (CONFIG.submitUrl) {
-        const res = await fetch(CONFIG.submitUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data),
-        });
+      const res = await fetch(CONFIG.submitUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
 
-        try { out = await res.json(); } catch (_) {}
-        if (!res.ok || !out || !out.ok) {
-          const e = new Error((out && out.error) || "HTTP " + res.status);
-          e.userMessage = out && out.error;
-          throw e;
-        }
-      } else {
-        console.info("[Modo demo] Datos del visitante:", data);
-        await new Promise((r) => setTimeout(r, 900));
+      try { out = await res.json(); } catch (_) {}
+      if (!res.ok || !out || !out.ok) {
+        const e = new Error((out && out.error) || "HTTP " + res.status);
+        e.userMessage = out && out.error;
+        throw e;
       }
       celebrate(data, out);
     } catch (err) {
@@ -414,7 +407,7 @@ const CONFIG = {
     $("#tip strong").textContent = t;
     $("#tip span").textContent = d;
 
-    const wanted = params.url || params.redirect || params.dst || "";
+    const wanted = params.url || "";
     const target = /^https?:\/\//i.test(wanted) ? wanted : CONFIG.redirectUrl;
     $("#continueBtn").href = target;
 

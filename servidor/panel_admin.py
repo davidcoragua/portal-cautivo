@@ -325,10 +325,7 @@ class Admin:
     # ---------- métricas ----------
     def _kpis(self, c, d: str, h: str) -> dict:
         r = c.execute(f"""SELECT COUNT(*) AS visitas, COUNT(DISTINCT visitante_id) AS unicos,
-                                 COALESCE(SUM(estado IN ('autorizado', 'demo')), 0) AS ok,
-                                 COALESCE(SUM(estado = 'error'), 0) AS errores,
-                                 COUNT(DISTINCT CASE WHEN procedencia_tipo = 'pais' THEN visitante_id END) AS extranjeros,
-                                 COALESCE(SUM(minutos_otorgados), 0) AS minutos
+                                 COUNT(DISTINCT CASE WHEN procedencia_tipo = 'pais' THEN visitante_id END) AS extranjeros
                           FROM TB_CH_PR_CHBD001_VISITA v WHERE {F_VISITA}""", (d, h)).fetchone()
         nuevos = c.execute("SELECT COUNT(*) FROM TB_CH_PR_CHBD001_VISITANTE WHERE date(creado_en, '-5 hours') BETWEEN ? AND ?", (d, h)).fetchone()[0]
         promos = c.execute(f"""SELECT COUNT(DISTINCT p.id) FROM TB_CH_PR_CHBD001_VISITA v JOIN TB_CH_PR_CHBD001_VISITANTE p ON p.id = v.visitante_id
@@ -337,8 +334,7 @@ class Admin:
         return {
             "visitas": r["visitas"], "visitantes": unicos, "nuevos": nuevos,
             "recurrentes": max(unicos - nuevos, 0), "promociones": promos,
-            "extranjeros": r["extranjeros"], "autorizadas": r["ok"], "errores": r["errores"],
-            "horasWifi": round(r["minutos"] / 60),
+            "extranjeros": r["extranjeros"],
         }
 
     def dashboard(self, d: str, h: str) -> dict:
@@ -503,15 +499,13 @@ class Admin:
                                    FROM {J_ANTENA} WHERE {F_VISITA} GROUP BY 1, 2""", (d, h)):
                 if f[1] in indice:
                     ap(f[0])["serie"][indice[f[1]]] = f[2]
-            sin_ap = c.execute(f"SELECT COUNT(*) FROM TB_CH_PR_CHBD001_VISITA v WHERE {F_VISITA} AND v.punto_acceso_id IS NULL", (d, h)).fetchone()[0]
         lista = sorted(aps.values(), key=lambda a: (-a["visitas"], a["nombre"] or "~"))
         total = sum(a["visitas"] for a in lista)
         for a in lista:
             a["participacion"] = round(a["visitas"] * 100 / total, 1) if total else 0
             a["horaPico"] = max(range(24), key=lambda i: a["horas"][i]) if a["visitas"] else None
             a["diaPico"] = max(range(7), key=lambda i: a["semana"][i]) if a["visitas"] else None
-        return {"rango": {"desde": d, "hasta": h, "dias": dias}, "fechas": fechas, "total": total,
-                "sinAntena": sin_ap, "antenas": lista}
+        return {"rango": {"desde": d, "hasta": h, "dias": dias}, "fechas": fechas, "total": total, "antenas": lista}
 
     def guardar_antena(self, mac: str, nombre: str, zona: str, quien=None, ip: str = "") -> str | None:
         """Crea o renombra una antena. Devuelve un mensaje de error o None si todo salió bien."""

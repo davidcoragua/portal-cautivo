@@ -159,17 +159,3 @@ erDiagram
 | Vista | Uso |
 |---|---|
 | `VW_CH_PR_CHBD001_REGISTRO_VISITA` | Una fila por visita con datos del visitante, dispositivo y antena. La usa la exportación a Excel; también sirve para Power BI u otras herramientas de reportes. |
-
-## Migración desde versiones anteriores
-
-Las bases creadas con versiones anteriores **se migran solas** al iniciar el servidor:
-
-| Versión | Nombres de tablas | Archivo |
-|---|---|---|
-| v1 | `visitantes`, `visitas`, `admin_usuarios`… | `data/portal.db` |
-| v2 | `wifi_visitante`, `adm_usuario`… | `data/portal.db` |
-| Actual | `TB_CH_PR_CHBD001_VISITANTE`… | `data/BD_CH_PortalCautivo.db` |
-
-1. Si solo existe `data/portal.db`, sus datos se copian a `data/BD_CH_PortalCautivo.db`. El archivo anterior se conserva.
-2. Antes de cambiar los nombres se guarda un respaldo completo: `data/BD_CH_PortalCautivo.respaldo-<versión>-<fecha>.db`.
-3. Los datos se copian a las tablas nuevas en una sola transacción y se verifican las claves foráneas. Si algo falla, se revierte todo.

@@ -13,6 +13,6 @@ python -m servidor crear-admin CH0347 "Nombre Apellido" soporte
 | `servidor_http.py` | Servidor web: portal WiFi, API de registro y panel, en puertos separados |
 | `panel_admin.py` | Login, sesiones, permisos por área, métricas, antenas, clientes y auditoría |
 | `unifi.py` | Autoriza a los visitantes en la consola UniFi (UniFi OS y controlador clásico) |
-| `base_datos.py` | Acceso a BD_CH_PortalCautivo, migraciones automáticas y exportación a Excel |
+| `base_datos.py` | Acceso a BD_CH_PortalCautivo (registro de visitas) y exportación a Excel |
 | `validacion.py` | Reglas del formulario: nombres, documento, correo, celular y procedencia |
 | `config.py` | Lee `.env` y las variables de entorno |

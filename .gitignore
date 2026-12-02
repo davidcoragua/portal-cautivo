@@ -6,7 +6,6 @@ data/
 *.db
 *.db-wal
 *.db-shm
-*.respaldo-*.db
 
 # --- Python
 __pycache__/

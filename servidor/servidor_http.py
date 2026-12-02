@@ -3,7 +3,6 @@
 Rutas:
   GET  /  y  /guest/s/<sitio>/     → portal (UniFi redirige a la segunda)
   POST /api/registro               → valida, guarda en la BD y autoriza en UniFi
-  GET  /api/salud                  → estado del servidor
   /admin/...                       → panel administrativo (ver panel_admin.py)
 """
 from __future__ import annotations
@@ -16,9 +15,7 @@ import sys
 import threading
 import time
 from collections import defaultdict, deque
-from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from . import panel_admin
@@ -122,8 +119,6 @@ class Manejador(BaseHTTPRequestHandler):
         self._enviar(estado, json.dumps(obj, ensure_ascii=False).encode(), "application/json; charset=utf-8")
 
     def _ip(self) -> str:
-        if self.portal.cfg.confiar_proxy and self.headers.get("X-Forwarded-For"):
-            return self.headers["X-Forwarded-For"].split(",")[0].strip()
         return self.client_address[0]
 
     # -------------------- rutas --------------------
@@ -134,9 +129,6 @@ class Manejador(BaseHTTPRequestHandler):
         ruta = urlsplit(self.path).path
         es_admin = ruta == "/admin" or ruta.startswith("/admin/")
         try:
-            if ruta == "/api/salud":
-                p = self.portal
-                return self._json(200, {"ok": True, "unifi": bool(p.unifi), "sitio": p.unifi.sitio if p.unifi else None})
             if self.modo == "admin":
                 if ruta == "/":
                     return self._enviar(302, extra={"Location": "/admin/"})

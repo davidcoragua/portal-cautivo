@@ -31,7 +31,7 @@ Portal Cautivo Wifi/
 │   ├── servidor_http.py      servidor web: portal WiFi y panel en puertos separados
 │   ├── panel_admin.py        login, permisos por área, métricas y auditoría
 │   ├── unifi.py              conexión con la consola UniFi
-│   ├── base_datos.py         acceso a la base, migraciones y exportación a Excel
+│   ├── base_datos.py         acceso a la base y exportación a Excel
 │   ├── validacion.py         reglas del formulario
 │   └── config.py             lectura del archivo .env
 │
@@ -43,12 +43,10 @@ Portal Cautivo Wifi/
 │   ├── BD_CH_PortalCautivo.sql   creación de tablas, índices y vista
 │   └── README.md                 estándar de nombres, diagrama y diccionario
 │
-├── herramientas/          ← UniFi simulado y generador de datos de demostración
-│
 └── docs/                  ← guías
     ├── instalacion.md        servidor, puertos, servicio de Windows y UniFi
     ├── panel-administrativo.md   áreas, cuentas, seguridad y uso del panel
-    └── pruebas.md            cómo probar sin UniFi real y con datos de demostración
+    └── pruebas.md            cómo probar en tu computadora y con UniFi
 ```
 
 La carpeta `data/` (la base de datos con los visitantes) y el archivo `.env` (las contraseñas) se crean en cada
@@ -74,7 +72,7 @@ Debe mostrar `✔ Conectado a UniFi` y los dos enlaces (portal y panel). La guí
 |---|---|
 | Instalar el servidor y configurar UniFi | [docs/instalacion.md](docs/instalacion.md) |
 | Usar el panel, áreas y cuentas de colaboradores | [docs/panel-administrativo.md](docs/panel-administrativo.md) |
-| Probar sin UniFi y con datos de demostración | [docs/pruebas.md](docs/pruebas.md) |
+| Probar en tu computadora y con UniFi | [docs/pruebas.md](docs/pruebas.md) |
 | Base de datos: tablas, diagrama y nomenclatura | [base-de-datos/README.md](base-de-datos/README.md) |
 
 ## Seguridad y datos personales

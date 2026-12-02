@@ -82,4 +82,6 @@ Soporte, ve a **Antenas WiFi → Gestionar antenas** y ponle a cada MAC su nombr
 ## 6. Fotos de fondo en 4K
 
 Las fotos del portal están en `web/portal-wifi/assets/img/4k/`. Para cambiarlas, reemplaza los archivos usando
-los mismos nombres. Las indicaciones de tamaño están en `LEEME.txt`, dentro de esa misma carpeta.
+los mismos nombres: `castillo.jpg`, `barco-atardecer.jpg`, `torre-reloj.jpg`, `barco-mar.jpg`, `salon-frescos.jpg`
+y `entrada.jpg`. Recomendado: JPG de 3840 px en su lado mayor, con calidad del 75 al 80 % (entre 0,6 y 1,5 MB cada una).
+Si falta alguna, el portal usa la versión liviana de `web/portal-wifi/assets/img/`.
