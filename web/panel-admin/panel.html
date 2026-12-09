@@ -11,260 +11,276 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Panel WiFi · El Castillo de Chancay</title>
-  <link rel="icon" href="/assets/img/logo.jpg">
+  <link rel="icon" href="/admin/static/torre.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/admin/static/admin.css">
 </head>
 <body>
-<div class="app">
-  <!-- ============ Barra lateral ============ -->
-  <aside class="side">
-    <div class="marca">
-      <img src="/assets/img/logo-blanco.png" alt="El Castillo de Chancay" width="127" height="44">
-      <small>Panel del Reino</small>
+<!-- Misma estructura que el ERP del castillo: barra oscura (marca + menú) | barra superior | contenido -->
+<div class="erp riel-ab" id="erp">
+  <!-- Marca: torre con el menú cerrado; logo horizontal + «Panel del Reino» con el menú abierto -->
+  <a class="marca" href="#resumen" aria-label="El Castillo de Chancay · Panel del Reino · Resumen">
+    <svg class="marca__ico" viewBox="-1 -1 62 85" aria-hidden="true"><path d="M59.96,0.00 L43.47,0.00 L43.47,7.71 L38.21,7.71 L38.21,0.00 L21.73,0.00 L21.73,7.71 L16.48,7.71 L16.48,0.00 L0.00,0.00 L0.00,51.50 L5.61,49.37 L5.61,5.18 L10.87,5.18 L10.87,12.89 L27.35,12.89 L27.35,5.18 L32.61,5.18 L32.61,12.89 L49.09,12.89 L49.09,5.18 L54.35,5.18 L54.35,78.56 L59.96,83.00Z" fill="#fff"/></svg>
+    <span class="marca__logo"><img src="/admin/static/logo-castillo-horizontal.svg" alt="" width="82" height="28"><small>Panel del<br>Reino</small></span>
+  </a>
+
+  <!-- Menú lateral -->
+  <nav class="riel" aria-label="Secciones">
+    <div class="riel__mods">
+      <a href="#resumen" data-vista="resumen" style="--c:#006ECF" data-tip="Resumen ejecutivo" aria-label="Resumen ejecutivo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+        <span class="riel__t">Resumen ejecutivo</span>
+      </a>
+      <a href="#antenas" data-vista="antenas" style="--c:#0FA69D" data-tip="Antenas WiFi" aria-label="Antenas WiFi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1"/></svg>
+        <span class="riel__t">Antenas WiFi</span>
+      </a>
+      <a href="#clientes" data-vista="clientes" style="--c:#3C93FA" data-tip="Clientes" aria-label="Clientes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.7"/></svg>
+        <span class="riel__t">Clientes</span>
+      </a>
+      <a href="#usuarios" data-vista="usuarios" style="--c:#73CC80" data-tip="Usuarios y auditoría" aria-label="Usuarios y auditoría" data-solo="soporte" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><circle cx="12" cy="10" r="2.5"/><path d="M8 16c.8-1.6 2.3-2.5 4-2.5s3.2.9 4 2.5"/></svg>
+        <span class="riel__t">Usuarios y auditoría</span>
+      </a>
     </div>
-    <nav class="nav" aria-label="Secciones">
-      <a href="#resumen" data-vista="resumen">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
-        <span>Resumen ejecutivo</span>
-      </a>
-      <a href="#antenas" data-vista="antenas">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1"/></svg>
-        <span>Antenas WiFi</span>
-      </a>
-      <a href="#clientes" data-vista="clientes">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.7"/></svg>
-        <span>Clientes</span>
-      </a>
-      <a href="#usuarios" data-vista="usuarios" data-solo="soporte" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><circle cx="12" cy="10" r="2.5"/><path d="M8 16c.8-1.6 2.3-2.5 4-2.5s3.2.9 4 2.5"/></svg>
-        <span>Usuarios</span>
-      </a>
-    </nav>
-    <div class="side__pie">
-      <b id="yoNombre">—</b><small id="yoUsuario"></small>
-      <button class="btn btn--enlace" id="abrirClave" type="button" aria-label="Cambiar mi contraseña">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/></svg>
-        <span>Cambiar mi contraseña</span>
+    <!-- Perfil de la persona: contraseña y salida -->
+    <div class="yo">
+      <button class="yo__btn" id="btnYo" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Mi perfil">
+        <span class="avatar" id="yoIni">··</span>
+        <span class="yo__txt"><b id="yoNombre">Cargando…</b><small id="yoUsuario"></small></span>
       </button>
-      <button class="btn" id="salir" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
-        <span>Cerrar sesión</span>
-      </button>
+      <div class="menu menu--yo" id="menuYo" role="menu" hidden>
+        <div class="menu__cab"><span class="avatar" id="yoIni2">··</span><span><b id="yoNombre2"></b><small id="yoArea"></small></span></div>
+        <hr>
+        <button role="menuitem" type="button" id="abrirClave">Cambiar mi contraseña</button>
+        <hr>
+        <button role="menuitem" type="button" id="salir" class="menu__salir">Cerrar sesión</button>
+      </div>
     </div>
-  </aside>
+  </nav>
 
-  <main class="main">
-    <!-- ============ Encabezado + filtro de fechas ============ -->
-    <header class="top">
-      <div>
-        <h1 id="titulo">Resumen ejecutivo</h1>
-        <p id="subtitulo">Cómo crece la comunidad conectada del castillo</p>
-      </div>
-      <div class="filtros">
-        <div class="chips" role="group" aria-label="Periodo">
-          <button class="chip" data-dias="1">Hoy</button>
-          <button class="chip" data-dias="7">7 días</button>
-          <button class="chip activo" data-dias="30">30 días</button>
-          <button class="chip" data-dias="90">90 días</button>
+  <!-- Barra superior: abrir/cerrar menú, ubicación y red -->
+  <header class="barra">
+    <button class="icono" id="btnRiel" type="button" aria-label="Abrir o cerrar el menú" aria-expanded="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+    </button>
+    <ol class="migas" aria-label="Ubicación"><li>Panel WiFi</li><li id="migaVista">Resumen ejecutivo</li></ol>
+    <span class="pill info red">WiFi «El Rey Invita»</span>
+  </header>
+
+  <div class="cuerpo">
+    <main class="vista" id="vista">
+      <!-- Encabezado de la sección + periodo de trabajo -->
+      <div class="cab">
+        <div>
+          <h1 id="titulo">Resumen ejecutivo</h1>
+          <p id="subtitulo">Cómo crece la comunidad conectada del castillo</p>
         </div>
-        <div class="fechas">
-          <input class="input" type="date" id="desde" aria-label="Desde">
-          <span>a</span>
-          <input class="input" type="date" id="hasta" aria-label="Hasta">
-        </div>
-        <a class="btn" id="exportar" href="#">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
-          Excel
-        </a>
-      </div>
-    </header>
-
-    <!-- ============ VISTA: RESUMEN ============ -->
-    <section id="vista-resumen" data-vista-panel="resumen">
-      <div class="kpis" id="kpis"></div>
-
-      <div class="grid">
-        <div class="card c-8">
-          <div class="card__head">
-            <div><h3>Visitas y clientes por día</h3><p class="card__sub">Conexiones registradas en el portal (hora de Lima)</p></div>
-            <div class="leyenda"><span><i class="ley-visitas"></i>Visitas</span><span><i class="ley-nuevos"></i>Clientes nuevos</span></div>
+        <div class="cab__acc">
+          <div class="seg" role="group" aria-label="Periodo">
+            <button class="chip" type="button" data-dias="1">Hoy</button>
+            <button class="chip" type="button" data-dias="7">7 días</button>
+            <button class="chip activo" type="button" data-dias="30">30 días</button>
+            <button class="chip" type="button" data-dias="90">90 días</button>
           </div>
-          <div class="grafico" id="g-serie"></div>
-        </div>
-        <div class="card c-4">
-          <h3>¿De dónde nos visitan?</h3><p class="card__sub">Local = Chancay, Huaral, Huacho y Lima</p>
-          <div id="g-tipos"></div>
-        </div>
-
-        <div class="card c-6">
-          <h3>Horas de mayor afluencia</h3><p class="card__sub">Conexiones por hora del día</p>
-          <div class="grafico" id="g-horas"></div>
-        </div>
-        <div class="card c-6">
-          <h3>Días de la semana</h3><p class="card__sub">Conexiones por día</p>
-          <div class="grafico" id="g-semana"></div>
-        </div>
-
-        <div class="card c-4">
-          <h3>Top 10 procedencias</h3><p class="card__sub">Ciudades, regiones y países</p>
-          <div id="g-top"></div>
-        </div>
-        <div class="card c-4">
-          <div class="card__head"><div><h3>Antenas WiFi</h3><p class="card__sub">Dónde se conectan más</p></div>
-            <a class="btn btn--ghost" href="#antenas">Detalle</a></div>
-          <div id="g-aps"></div>
-        </div>
-        <div class="card c-4">
-          <h3>Dispositivos</h3><p class="card__sub">Sistema operativo de los visitantes</p>
-          <div id="g-sistemas"></div>
-        </div>
-
-        <div class="card c-4">
-          <h3>Fidelización</h3><p class="card__sub">Clientes nuevos vs. que regresan</p>
-          <div id="g-fidel"></div>
-        </div>
-        <div class="card c-4">
-          <h3>Documento de identidad</h3><p class="card__sub">Peruanos y extranjeros</p>
-          <div id="g-docs"></div>
-        </div>
-        <div class="card c-4">
-          <div class="card__head"><div><h3>Actividad reciente</h3><p class="card__sub">Últimas conexiones</p></div>
-            <a class="btn btn--ghost" href="#clientes">Ver todos</a></div>
-          <div class="feed" id="feed"></div>
+          <div class="fechas">
+            <input class="input" type="date" id="desde" aria-label="Desde">
+            <span>a</span>
+            <input class="input" type="date" id="hasta" aria-label="Hasta">
+          </div>
+          <a class="btn btn--primary" id="exportar" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>
+            Exportar
+          </a>
         </div>
       </div>
-    </section>
 
-    <!-- ============ VISTA: ANTENAS ============ -->
-    <section id="vista-antenas" data-vista-panel="antenas" hidden>
-      <div class="antenas" id="antenasCards"></div>
-      <div class="grid">
-        <div class="card c-8">
-          <div class="card__head">
-            <div><h3>Conexiones por antena cada día</h3><p class="card__sub">Compara cómo evoluciona cada zona</p></div>
-            <div class="leyenda" id="leyAntenas"></div>
-          </div>
-          <div class="grafico" id="g-antenas-serie"></div>
+      <!-- ============ VISTA: RESUMEN ============ -->
+      <section id="vista-resumen" data-vista-panel="resumen">
+        <div class="kpis" id="kpis"></div>
+
+        <div class="rej">
+          <section class="bloque s8">
+            <header class="bloque__cab"><h2>Visitas y clientes por día</h2><small>Hora de Lima</small>
+              <div class="der ley"><span><i class="ley-visitas"></i>Visitas</span><span><i class="ley-nuevos"></i>Clientes nuevos</span></div></header>
+            <div class="bloque__cuerpo"><div class="grafico" id="g-serie"></div></div>
+          </section>
+          <section class="bloque s4">
+            <header class="bloque__cab"><h2>¿De dónde nos visitan?</h2><small>Local = Chancay, Huaral, Huacho y Lima</small></header>
+            <div class="bloque__cuerpo"><div id="g-tipos"></div></div>
+          </section>
+
+          <section class="bloque s6">
+            <header class="bloque__cab"><h2>Horas de mayor afluencia</h2><small>Conexiones por hora</small></header>
+            <div class="bloque__cuerpo"><div class="grafico" id="g-horas"></div></div>
+          </section>
+          <section class="bloque s6">
+            <header class="bloque__cab"><h2>Días de la semana</h2><small>Conexiones por día</small></header>
+            <div class="bloque__cuerpo"><div class="grafico" id="g-semana"></div></div>
+          </section>
+
+          <section class="bloque s4">
+            <header class="bloque__cab"><h2>Top 10 procedencias</h2><small>Ciudades, regiones y países</small></header>
+            <div class="bloque__cuerpo"><div id="g-top"></div></div>
+          </section>
+          <section class="bloque s4">
+            <header class="bloque__cab"><h2>Antenas WiFi</h2><small>Dónde se conectan más</small>
+              <div class="der"><a class="btn btn--s" href="#antenas">Detalle</a></div></header>
+            <div class="bloque__cuerpo"><div id="g-aps"></div></div>
+          </section>
+          <section class="bloque s4">
+            <header class="bloque__cab"><h2>Dispositivos</h2><small>Sistema operativo</small></header>
+            <div class="bloque__cuerpo"><div id="g-sistemas"></div></div>
+          </section>
+
+          <section class="bloque s4">
+            <header class="bloque__cab"><h2>Fidelización</h2><small>Nuevos vs. regresan</small></header>
+            <div class="bloque__cuerpo"><div id="g-fidel"></div></div>
+          </section>
+          <section class="bloque s4">
+            <header class="bloque__cab"><h2>Documento de identidad</h2><small>Peruanos y extranjeros</small></header>
+            <div class="bloque__cuerpo"><div id="g-docs"></div></div>
+          </section>
+          <section class="bloque s4">
+            <header class="bloque__cab"><h2>Actividad reciente</h2><small>Últimas conexiones</small>
+              <div class="der"><a class="btn btn--s" href="#clientes">Ver todos</a></div></header>
+            <div class="feed" id="feed"></div>
+          </section>
         </div>
-        <div class="card c-4">
-          <h3>Participación</h3><p class="card__sub">Porcentaje de conexiones por zona</p>
-          <div id="g-antenas-dona"></div>
-        </div>
-        <div class="card c-12">
-          <div class="card__head">
-            <div><h3>Mapa de calor: antena × hora del día</h3><p class="card__sub">Más oscuro = más conexiones. Úsalo para reforzar personal o promociones en cada zona.</p></div>
-            <div class="chips" role="group" aria-label="Ver por">
-              <button class="chip activo" data-calor="horas">Por hora</button>
-              <button class="chip" data-calor="semana">Por día</button>
+      </section>
+
+      <!-- ============ VISTA: ANTENAS ============ -->
+      <section id="vista-antenas" data-vista-panel="antenas" hidden>
+        <div class="antenas" id="antenasCards"></div>
+        <div class="rej">
+          <section class="bloque s8">
+            <header class="bloque__cab"><h2>Conexiones por antena cada día</h2><small>Evolución de cada zona</small>
+              <div class="der ley" id="leyAntenas"></div></header>
+            <div class="bloque__cuerpo"><div class="grafico" id="g-antenas-serie"></div></div>
+          </section>
+          <section class="bloque s4">
+            <header class="bloque__cab"><h2>Participación</h2><small>% de conexiones por zona</small></header>
+            <div class="bloque__cuerpo"><div id="g-antenas-dona"></div></div>
+          </section>
+          <section class="bloque s12">
+            <header class="bloque__cab"><h2>Mapa de calor: antena × hora del día</h2><small>Más oscuro = más conexiones</small>
+              <div class="der"><div class="seg" role="group" aria-label="Ver por">
+                <button class="chip activo" type="button" data-calor="horas">Por hora</button>
+                <button class="chip" type="button" data-calor="semana">Por día</button>
+              </div></div></header>
+            <div class="bloque__cuerpo">
+              <div class="calor-wrap" id="g-calor"></div>
+              <div class="calor-ley">Menos <span></span> Más</div>
             </div>
-          </div>
-          <div class="calor-wrap" id="g-calor"></div>
-          <div class="calor-ley">Menos <span></span> Más</div>
+          </section>
+          <section class="bloque s12" data-solo="soporte" hidden>
+            <header class="bloque__cab"><h2>Gestionar antenas</h2><small>Identifícalas por su MAC (UniFi → Devices) y ponles el nombre de su zona</small></header>
+            <div class="tabla">
+              <table class="gestion">
+                <thead><tr><th>MAC de la antena</th><th>Nombre</th><th>Zona / área</th><th class="n">Conexiones</th><th>Última conexión</th><th></th></tr></thead>
+                <tbody id="tbodyAntenas"></tbody>
+              </table>
+            </div>
+            <div class="bloque__cuerpo">
+              <form class="nueva-antena" id="nuevaAntena" novalidate>
+                <input class="input" name="mac" placeholder="MAC (ej. f0:9f:c2:aa:bb:cc)" aria-label="MAC de la nueva antena" autocomplete="off" spellcheck="false">
+                <input class="input" name="nombre" placeholder="Nombre (ej. Piscina Norte)" aria-label="Nombre" autocomplete="off">
+                <input class="input" name="zona" placeholder="Zona (ej. Piscinas)" aria-label="Zona" autocomplete="off">
+                <button class="btn btn--primary" type="submit">Agregar antena</button>
+              </form>
+              <p class="ayuda">Las antenas nuevas también se registran solas la primera vez que alguien se conecta por ellas; solo tendrás que ponerles nombre.</p>
+            </div>
+          </section>
         </div>
-        <div class="card c-12" data-solo="soporte" hidden>
-          <h3>Gestionar antenas</h3>
-          <p class="card__sub">Cada antena se identifica por su MAC (la ves en UniFi → Devices). Ponle el nombre de su zona para que aparezca así en todo el panel.</p>
-          <div class="tabla-wrap">
-            <table class="gestion">
-              <thead><tr><th>MAC de la antena</th><th>Nombre</th><th>Zona / área</th><th>Conexiones</th><th>Última conexión</th><th></th></tr></thead>
-              <tbody id="tbodyAntenas"></tbody>
-            </table>
-          </div>
-          <form class="nueva-antena" id="nuevaAntena" novalidate>
-            <input class="input" name="mac" placeholder="MAC (ej. f0:9f:c2:aa:bb:cc)" aria-label="MAC de la nueva antena" autocomplete="off" spellcheck="false">
-            <input class="input" name="nombre" placeholder="Nombre (ej. Piscina Norte)" aria-label="Nombre" autocomplete="off">
-            <input class="input" name="zona" placeholder="Zona (ej. Piscinas)" aria-label="Zona" autocomplete="off">
-            <button class="btn btn--primary" type="submit">Agregar antena</button>
-          </form>
-          <p class="ayuda">Las antenas nuevas también se registran solas la primera vez que alguien se conecta por ellas; solo tendrás que ponerles nombre.</p>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ============ VISTA: USUARIOS (solo Soporte) ============ -->
-    <section id="vista-usuarios" data-vista-panel="usuarios" hidden>
-      <div class="grid">
-        <div class="card c-8">
-          <h3>Colaboradores con acceso al panel</h3>
-          <p class="card__sub">Solo ingresan el Área Comercial y Soporte, Redes y Telecomunicaciones.</p>
-          <div class="tabla-wrap">
-            <table class="gestion">
-              <thead><tr><th>Colaborador</th><th>Área</th><th>Estado</th><th>Último ingreso</th><th></th></tr></thead>
-              <tbody id="tbodyUsuarios"></tbody>
-            </table>
-          </div>
+      <!-- ============ VISTA: USUARIOS (solo Soporte) ============ -->
+      <section id="vista-usuarios" data-vista-panel="usuarios" hidden>
+        <div class="rej">
+          <section class="bloque s8">
+            <header class="bloque__cab"><h2>Colaboradores con acceso al panel</h2><small>Área Comercial y Soporte, Redes y Telecomunicaciones</small></header>
+            <div class="tabla">
+              <table class="gestion">
+                <thead><tr><th>Colaborador</th><th>Área</th><th>Estado</th><th>Último ingreso</th><th></th></tr></thead>
+                <tbody id="tbodyUsuarios"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="bloque s4">
+            <header class="bloque__cab"><h2>Nuevo colaborador</h2></header>
+            <div class="bloque__cuerpo">
+              <p class="nota">Recibirá una contraseña temporal que deberá cambiar al ingresar.</p>
+              <form class="form-usuario" id="nuevoUsuario" novalidate>
+                <label class="campo"><span>Código de colaborador</span><input class="input" name="usuario" placeholder="Ej. CH0347" maxlength="30" autocomplete="off" spellcheck="false"></label>
+                <label class="campo"><span>Nombre completo</span><input class="input" name="nombre" placeholder="Ej. María Torres" maxlength="60" autocomplete="off"></label>
+                <label class="campo"><span>Área</span>
+                  <select class="input" name="rol">
+                    <option value="comercial">Área Comercial</option>
+                    <option value="soporte">Soporte, Redes y Telecomunicaciones</option>
+                  </select>
+                </label>
+                <label class="campo"><span>Contraseña temporal</span>
+                  <div class="fila-clave"><input class="input" name="clave" autocomplete="new-password" spellcheck="false">
+                    <button class="btn" type="button" id="generarClave">Generar</button></div>
+                </label>
+                <p class="permisos" id="permisosArea"></p>
+                <button class="btn btn--primary ancho" type="submit">Crear cuenta</button>
+              </form>
+            </div>
+          </section>
+          <section class="bloque s12">
+            <header class="bloque__cab"><h2>Registro de actividad</h2><small>Ingresos, intentos fallidos, cambios de cuentas y antenas, y descargas de Excel</small></header>
+            <div class="tabla">
+              <table class="gestion">
+                <thead><tr><th>Fecha</th><th>Colaborador</th><th>Acción</th><th>Detalle</th><th>IP</th></tr></thead>
+                <tbody id="tbodyAuditoria"></tbody>
+              </table>
+            </div>
+          </section>
         </div>
-        <div class="card c-4">
-          <h3>Nuevo colaborador</h3>
-          <p class="card__sub">Recibirá una contraseña temporal que deberá cambiar al ingresar.</p>
-          <form class="form-usuario" id="nuevoUsuario" novalidate>
-            <label><span>Código de colaborador</span><input class="input" name="usuario" placeholder="Ej. CH0347" maxlength="30" autocomplete="off" spellcheck="false"></label>
-            <label><span>Nombre completo</span><input class="input" name="nombre" placeholder="Ej. María Torres" maxlength="60" autocomplete="off"></label>
-            <label><span>Área</span>
-              <select class="input" name="rol">
-                <option value="comercial">Área Comercial</option>
-                <option value="soporte">Soporte, Redes y Telecomunicaciones</option>
-              </select>
-            </label>
-            <label><span>Contraseña temporal</span>
-              <div class="fila-clave"><input class="input" name="clave" autocomplete="new-password" spellcheck="false">
-                <button class="btn" type="button" id="generarClave">Generar</button></div>
-            </label>
-            <p class="permisos" id="permisosArea"></p>
-            <button class="btn btn--primary" type="submit">Crear cuenta</button>
-          </form>
-        </div>
-        <div class="card c-12">
-          <h3>Registro de actividad</h3>
-          <p class="card__sub">Ingresos, intentos fallidos, cambios de cuentas y antenas, y descargas de Excel.</p>
-          <div class="tabla-wrap">
-            <table class="gestion">
-              <thead><tr><th>Fecha</th><th>Colaborador</th><th>Acción</th><th>Detalle</th><th>IP</th></tr></thead>
-              <tbody id="tbodyAuditoria"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ============ VISTA: CLIENTES ============ -->
-    <section id="vista-clientes" data-vista-panel="clientes" hidden>
-      <div class="barra-tabla">
-        <label class="buscar">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-          <input class="input" id="q" type="search" placeholder="Buscar por nombre, documento, correo o celular" aria-label="Buscar clientes">
-        </label>
-        <select class="input" id="fTipo" aria-label="Procedencia">
-          <option value="">Toda procedencia</option>
-          <option value="local">Local (Chancay, Huaral, Huacho, Lima)</option>
-          <option value="region">Otras regiones del Perú</option>
-          <option value="pais">Extranjeros</option>
-        </select>
-        <select class="input" id="fPromos" aria-label="Promociones">
-          <option value="">Promociones: todos</option>
-          <option value="1">Aceptan promociones</option>
-          <option value="0">No aceptan</option>
-        </select>
-        <select class="input" id="fOrden" aria-label="Ordenar">
-          <option value="reciente">Más recientes</option>
-          <option value="visitas">Más visitas</option>
-          <option value="nombre">Nombre A–Z</option>
-          <option value="antiguos">Clientes más antiguos</option>
-        </select>
-        <label class="fechas"><input type="checkbox" id="fRango"> Solo en el periodo</label>
-      </div>
-      <div class="tabla-wrap">
-        <table>
-          <thead><tr><th>Cliente</th><th>Contacto</th><th>Procedencia</th><th>Visitas</th><th>Última visita</th><th>Promociones</th></tr></thead>
-          <tbody id="tbody"></tbody>
-        </table>
-      </div>
-      <div class="paginacion">
-        <span id="pagInfo"></span>
-        <div><button class="btn" id="pagAnt">← Anterior</button> <button class="btn" id="pagSig">Siguiente →</button></div>
-      </div>
-    </section>
-  </main>
+      <!-- ============ VISTA: CLIENTES ============ -->
+      <section id="vista-clientes" data-vista-panel="clientes" hidden>
+        <section class="bloque">
+          <div class="herr">
+            <label class="buscar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+              <input class="input" id="q" type="search" placeholder="Buscar por nombre, documento, correo o celular" aria-label="Buscar clientes">
+            </label>
+            <select class="input" id="fTipo" aria-label="Procedencia">
+              <option value="">Toda procedencia</option>
+              <option value="local">Local (Chancay, Huaral, Huacho, Lima)</option>
+              <option value="region">Otras regiones del Perú</option>
+              <option value="pais">Extranjeros</option>
+            </select>
+            <select class="input" id="fPromos" aria-label="Promociones">
+              <option value="">Promociones: todos</option>
+              <option value="1">Aceptan promociones</option>
+              <option value="0">No aceptan</option>
+            </select>
+            <select class="input" id="fOrden" aria-label="Ordenar">
+              <option value="reciente">Más recientes</option>
+              <option value="visitas">Más visitas</option>
+              <option value="nombre">Nombre A–Z</option>
+              <option value="antiguos">Clientes más antiguos</option>
+            </select>
+            <label class="check"><input type="checkbox" id="fRango"> Solo en el periodo</label>
+          </div>
+          <div class="tabla">
+            <table>
+              <thead><tr><th>Cliente</th><th>Contacto</th><th>Procedencia</th><th class="n">Visitas</th><th>Última visita</th><th>Promociones</th></tr></thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+          <div class="paginacion">
+            <span id="pagInfo"></span>
+            <div><button class="btn btn--s" type="button" id="pagAnt">← Anterior</button> <button class="btn btn--s" type="button" id="pagSig">Siguiente →</button></div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
 </div>
 
 <!-- Ficha del cliente -->
@@ -275,11 +291,11 @@
 <div class="modal" id="modalClave" hidden>
   <form class="modal__caja" id="formClave" novalidate>
     <h2 id="claveTitulo">Cambiar mi contraseña</h2>
-    <p class="card__sub" id="claveSub">Usa al menos 10 caracteres combinando letras y números.</p>
-    <div class="acceso__error" id="claveError" role="alert" hidden></div>
-    <label><span>Contraseña actual</span><input class="input" type="password" name="actual" autocomplete="current-password"></label>
-    <label><span>Nueva contraseña</span><input class="input" type="password" name="nueva" autocomplete="new-password"></label>
-    <label><span>Repite la nueva contraseña</span><input class="input" type="password" name="repite" autocomplete="new-password"></label>
+    <p class="modal__sub" id="claveSub">Usa al menos 10 caracteres combinando letras y números.</p>
+    <div class="form__error" id="claveError" role="alert" hidden></div>
+    <label class="campo"><span>Contraseña actual</span><input class="input" type="password" name="actual" autocomplete="current-password"></label>
+    <label class="campo"><span>Nueva contraseña</span><input class="input" type="password" name="nueva" autocomplete="new-password"></label>
+    <label class="campo"><span>Repite la nueva contraseña</span><input class="input" type="password" name="repite" autocomplete="new-password"></label>
     <div class="modal__acciones">
       <button class="btn" type="button" id="cancelarClave">Cancelar</button>
       <button class="btn btn--primary" type="submit">Guardar contraseña</button>

@@ -37,12 +37,13 @@ from .seguridad import cabeceras_seguridad
 log = logging.getLogger("portal")
 
 PREFIJO_UNIFI = re.compile(r"^/guest/s/[^/]+")   # UniFi envía a /guest/s/<sitio>/
-EXT_RECURSO = re.compile(r"\.(jpe?g|png|webp|avif|svg|ico|css|js|json|txt)$", re.IGNORECASE)
+EXT_RECURSO = re.compile(r"\.(jpe?g|png|webp|avif|svg|ico|css|js|json|txt|ttf)$", re.IGNORECASE)
 REF_VERSIONABLE = re.compile(r"""(["'(])((?:css|js|assets/img)/[^"'()?]+\.(?:css|js|jpe?g|png|webp|avif))(?=["')])""")
 DATA_HD = re.compile(r'data-hd="([^"]+)"')
 TAMANO_MAXIMO_REGISTRO = 16 * 1024
 mimetypes.add_type("image/avif", ".avif")
 mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("font/ttf", ".ttf")
 
 
 class Aplicacion:
@@ -119,7 +120,7 @@ class Manejador(BaseHTTPRequestHandler):
                     return self._enviar(302, extra={"Location": "/admin/"})
                 if es_panel:
                     return rutas_panel.manejar_get(self, self.app.panel, ruta)
-                if ruta.startswith("/assets/img/"):  # logo y foto del login
+                if ruta.startswith(("/assets/img/", "/assets/fonts/")):  # logo, foto del login y letra Manrope
                     return self._estatico(ruta)
                 return self._enviar(404, b"Not found")
             if es_panel:

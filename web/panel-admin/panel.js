@@ -11,7 +11,9 @@
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
-  const COLORES = { local: "#c9a24a", region: "#0e8fa3", pais: "#d0603f", principal: "#1f4e8c", oliva: "#3f8a5f" };
+  // Colores de gráficos de la guía visual (G.PALETA, en su orden)
+  const [G1, G2, G3, G4, , , G7] = G.PALETA;
+  const COLORES = { principal: G1, local: G2, region: G3, pais: G4 };
   const TIPO_TXT = { local: "Local", region: "Región", pais: "Extranjero" };
   const DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
   const DIAS_LARGO = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
@@ -60,8 +62,12 @@
   const AREA_CORTA = { soporte: "Soporte y Redes", comercial: "Área Comercial" };
   function aplicarPermisos(yo) {
     estado.yo = yo;
-    $("#yoNombre").textContent = yo.nombre;
-    $("#yoUsuario").textContent = `${yo.usuario} · ${AREA_CORTA[yo.rol] || yo.area}`;
+    const partes = (yo.nombre || yo.usuario).split(" ");
+    const ini = iniciales(partes[0], partes[1]);
+    $("#yoNombre").textContent = $("#yoNombre2").textContent = yo.nombre;
+    $("#yoUsuario").textContent = AREA_CORTA[yo.rol] || yo.area;
+    $("#yoArea").textContent = `${yo.usuario} · ${yo.area}`;
+    $("#yoIni").textContent = $("#yoIni2").textContent = ini;
     const soporte = yo.rol === "soporte";
     $$("[data-solo='soporte']").forEach((el) => { el.hidden = !soporte; });
     document.body.classList.toggle("rol-comercial", !soporte);
@@ -71,18 +77,47 @@
     location.replace("/admin/login");
   });
 
+  /* ---------------- menú lateral plegable y perfil ---------------- */
+  const erp = $("#erp"), movil = matchMedia("(max-width: 900px)");
+  const leerPref = (k) => { try { return localStorage.getItem("panel." + k); } catch (_) { return null; } };
+  const guardarPref = (k, v) => { try { localStorage.setItem("panel." + k, v); } catch (_) { /* modo privado */ } };
+  function ajustarMenu() {
+    erp.classList.toggle("riel-ab", !movil.matches && leerPref("menu") !== "0");
+    $("#btnRiel").setAttribute("aria-expanded", String(erp.classList.contains("riel-ab")));
+  }
+  $("#btnRiel").addEventListener("click", () => {
+    const abierto = erp.classList.toggle("riel-ab");
+    $("#btnRiel").setAttribute("aria-expanded", String(abierto));
+    guardarPref("menu", abierto ? "1" : "0");
+    setTimeout(() => window.dispatchEvent(new Event("resize")), 220);  // redibuja los gráficos al nuevo ancho
+  });
+  movil.addEventListener("change", ajustarMenu);
+  ajustarMenu();
+
+  const menuYo = $("#menuYo"), btnYo = $("#btnYo");
+  const cerrarMenuYo = () => { menuYo.hidden = true; btnYo.setAttribute("aria-expanded", "false"); };
+  btnYo.addEventListener("click", (e) => {
+    e.stopPropagation();
+    menuYo.hidden = !menuYo.hidden;
+    btnYo.setAttribute("aria-expanded", String(!menuYo.hidden));
+  });
+  menuYo.addEventListener("click", (e) => { if (e.target.closest("button")) cerrarMenuYo(); });
+  document.addEventListener("click", (e) => { if (!menuYo.hidden && !e.target.closest(".yo")) cerrarMenuYo(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menuYo.hidden) { cerrarMenuYo(); btnYo.focus(); } });
+
   /* ---------------- periodo ---------------- */
+  const chipsPeriodo = $$(".chip[data-dias]");
   function fijarPeriodo(dias) {
     estado.hasta = hoyLima();
     estado.desde = sumarDias(estado.hasta, -(dias - 1));
     $("#desde").value = estado.desde; $("#hasta").value = estado.hasta;
-    $$(".chip").forEach((c) => c.classList.toggle("activo", +c.dataset.dias === dias));
+    chipsPeriodo.forEach((c) => c.classList.toggle("activo", +c.dataset.dias === dias));
   }
-  $$(".chip").forEach((c) => c.addEventListener("click", () => { fijarPeriodo(+c.dataset.dias); recargar(); }));
+  chipsPeriodo.forEach((c) => c.addEventListener("click", () => { fijarPeriodo(+c.dataset.dias); recargar(); }));
   ["desde", "hasta"].forEach((id) => $("#" + id).addEventListener("change", () => {
     if (!$("#desde").value || !$("#hasta").value) return;
     estado.desde = $("#desde").value; estado.hasta = $("#hasta").value;
-    $$(".chip").forEach((c) => c.classList.remove("activo"));
+    chipsPeriodo.forEach((c) => c.classList.remove("activo"));
     recargar();
   }));
   $("#exportar").addEventListener("click", (e) => {
@@ -101,8 +136,14 @@
     const [vista, id] = (location.hash.slice(1) || "resumen").split("/");
     estado.vista = TITULOS[vista] ? vista : "resumen";
     $$("[data-vista-panel]").forEach((s) => { s.hidden = s.dataset.vistaPanel !== estado.vista; });
-    $$(".nav a").forEach((a) => a.classList.toggle("activo", a.dataset.vista === estado.vista));
+    $$(".riel__mods a").forEach((a) => {
+      const activo = a.dataset.vista === estado.vista;
+      a.classList.toggle("activo", activo);
+      if (activo) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
     [$("#titulo").textContent, $("#subtitulo").textContent] = TITULOS[estado.vista];
+    $("#migaVista").textContent = TITULOS[estado.vista][0];
+    document.title = `${TITULOS[estado.vista][0]} · Panel WiFi · El Castillo de Chancay`;
     recargar();
     if (id) abrirFicha(+id);
   }
@@ -124,17 +165,12 @@
     const cls = p > 0 ? "sube" : p < 0 ? "baja" : "igual";
     return `<span class="delta ${cls}">${p > 0 ? "▲" : p < 0 ? "▼" : "="} ${Math.abs(p)}%</span>`;
   }
-  const ICONOS = {
-    wifi: '<path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1"/>',
-    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
-    plus: '<circle cx="10" cy="8" r="4"/><path d="M2 21c0-4 3.6-6 8-6 1.5 0 2.9.2 4 .7M19 14v6M16 17h6"/>',
-    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
-  };
-  function kpi(titulo, valor, previo, nota, icono, acento) {
+  // Indicador: título, cifra, mini línea de tendencia (si hay serie diaria) y variación vs. el periodo anterior
+  function kpi(titulo, valor, previo, nota, acento, serie) {
     return `<div class="kpi" style="--acento:${acento}">
-      <div class="kpi__t">${titulo}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONOS[icono]}</svg></div>
-      <div class="kpi__v num">${valor}</div>
-      <div class="kpi__d">${previo}${nota}</div></div>`;
+      <span class="kpi__t">${titulo}</span>
+      <span class="kpi__v">${valor}</span>${G.spark(serie, acento)}
+      <span class="kpi__d">${previo}${nota}</span></div>`;
   }
 
   async function cargarResumen() {
@@ -154,10 +190,10 @@
     const pctPromo = k.visitantes ? Math.round((k.promociones / k.visitantes) * 100) : 0;
     const pctPromoPrev = p.visitantes ? Math.round((p.promociones / p.visitantes) * 100) : 0;
     $("#kpis").innerHTML =
-      kpi("Conexiones al WiFi", fmt.format(k.visitas), delta(k.visitas, p.visitas), vs, "wifi", COLORES.principal) +
-      kpi("Clientes únicos", fmt.format(k.visitantes), delta(k.visitantes, p.visitantes), `${fmt.format(k.extranjeros)} extranjeros`, "user", COLORES.region) +
-      kpi("Clientes nuevos", fmt.format(k.nuevos), delta(k.nuevos, p.nuevos), `${fmt.format(k.recurrentes)} regresaron`, "plus", COLORES.local) +
-      kpi("Aceptan promociones", pctPromo + "%", delta(pctPromo, pctPromoPrev), `${fmt.format(k.promociones)} contactos para marketing`, "mail", COLORES.oliva);
+      kpi("Conexiones al WiFi", fmt.format(k.visitas), delta(k.visitas, p.visitas), vs, G1, d.serie.map((s) => s.visitas)) +
+      kpi("Clientes únicos", fmt.format(k.visitantes), delta(k.visitantes, p.visitantes), `${fmt.format(k.extranjeros)} extranjeros`, G2) +
+      kpi("Clientes nuevos", fmt.format(k.nuevos), delta(k.nuevos, p.nuevos), `${fmt.format(k.recurrentes)} regresaron`, G3, d.serie.map((s) => s.nuevos)) +
+      kpi("Aceptan promociones", pctPromo + "%", delta(pctPromo, pctPromoPrev), `${fmt.format(k.promociones)} contactos para marketing`, G4);
 
     // Serie diaria
     G.area($("#g-serie"), d.serie.map((s) => ({
@@ -165,7 +201,7 @@
       valores: { visitas: s.visitas, nuevos: s.nuevos },
     })), [
       { clave: "visitas", nombre: "Visitas", color: COLORES.principal },
-      { clave: "nuevos", nombre: "Clientes nuevos", color: COLORES.region, relleno: 0.12, grosor: 2 },
+      { clave: "nuevos", nombre: "Clientes nuevos", color: G3, relleno: 0.1, grosor: 2 },
     ]);
 
     G.dona($("#g-tipos"), [
@@ -174,22 +210,21 @@
       { nombre: "Extranjeros", valor: d.tipos.pais, color: COLORES.pais },
     ], { centro: "clientes" });
 
-    G.barras($("#g-horas"), d.horas.map((v, h) => ({ etiqueta: `${h}h`, titulo: `${String(h).padStart(2, "0")}:00 – ${String(h).padStart(2, "0")}:59`, valor: v })), { color: "#8fa9cf" });
+    G.barras($("#g-horas"), d.horas.map((v, h) => ({ etiqueta: `${h}h`, titulo: `${String(h).padStart(2, "0")}:00 – ${String(h).padStart(2, "0")}:59`, valor: v })), { color: G2, pico: G1 });
     const orden = [1, 2, 3, 4, 5, 6, 0]; // lunes a domingo
-    G.barras($("#g-semana"), orden.map((i) => ({ etiqueta: DIAS[i], titulo: DIAS_LARGO[i], valor: d.semana[i] })), { color: "#7cc3cd" });
+    G.barras($("#g-semana"), orden.map((i) => ({ etiqueta: DIAS[i], titulo: DIAS_LARGO[i], valor: d.semana[i] })), { color: G3, pico: G7 });
 
     G.barrasH($("#g-top"), d.topProcedencias.map((t) => ({ nombre: t.nombre, detalle: TIPO_TXT[t.tipo], valor: t.visitas, color: COLORES[t.tipo] })));
     G.barrasH($("#g-aps"), d.puntosAcceso.map((a) => ({ nombre: a.nombre, valor: a.visitas, color: COLORES.principal })));
-    const colSis = ["#163a6b", "#0e8fa3", "#c9a24a", "#3f8a5f", "#d0603f", "#94a3b8"];
-    G.dona($("#g-sistemas"), d.sistemas.map((s, i) => ({ nombre: s.nombre, valor: s.visitas, color: colSis[i % colSis.length] })), { centro: "conexiones" });
+    G.dona($("#g-sistemas"), d.sistemas.map((s, i) => ({ nombre: s.nombre, valor: s.visitas, color: G.PALETA[i % G.PALETA.length] })), { centro: "conexiones" });
     G.dona($("#g-fidel"), [
-      { nombre: "Nuevos", valor: k.nuevos, color: COLORES.local },
-      { nombre: "Regresaron", valor: k.recurrentes, color: COLORES.principal },
+      { nombre: "Nuevos", valor: k.nuevos, color: G1 },
+      { nombre: "Regresaron", valor: k.recurrentes, color: G2 },
     ], { centro: "clientes" });
     G.dona($("#g-docs"), [
-      { nombre: "DNI", valor: d.documentos.DNI, color: COLORES.principal },
-      { nombre: "Carné ext.", valor: d.documentos.CE, color: COLORES.region },
-      { nombre: "Pasaporte", valor: d.documentos.PAS, color: COLORES.pais },
+      { nombre: "DNI", valor: d.documentos.DNI, color: G1 },
+      { nombre: "Carné ext.", valor: d.documentos.CE, color: G2 },
+      { nombre: "Pasaporte", valor: d.documentos.PAS, color: G3 },
     ], { centro: "clientes" });
 
     $("#feed").innerHTML = d.recientes.length ? d.recientes.map((r) => `
@@ -203,7 +238,7 @@
   /* =========================================================
      ANTENAS WIFI
      ========================================================= */
-  const COL_ANTENAS = ["#163a6b", "#0e8fa3", "#c9a24a", "#d0603f", "#3f8a5f", "#7c6bb0", "#94a3b8"];
+  const COL_ANTENAS = G.PALETA;
   const ICONO_ANTENA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1"/></svg>';
   const nombreAntena = (a) => a.nombre || `Sin nombre (${a.mac.slice(-5)})`;
   const hora2 = (h) => `${String(h).padStart(2, "0")}:00`;
@@ -251,7 +286,7 @@
         </div>
         <div class="antena__estado${reciente ? "" : " inactiva"}"><i></i>${a.ultima ? "Última conexión " + hace(a.ultima) : "Sin conexiones aún"}</div>
       </div>`;
-    }).join("") : '<div class="card c-12"><div class="vacio">Aún no hay antenas registradas. Agrégalas abajo con su MAC.</div></div>';
+    }).join("") : '<div class="bloque s12" style="grid-column:1/-1"><div class="vacio">Aún no hay antenas registradas. Agrégalas abajo con su MAC.</div></div>';
     requestAnimationFrame(() => $$(".antena__barra div").forEach((b) => { b.style.width = b.dataset.w + "%"; }));
 
     // Evolución diaria por antena
