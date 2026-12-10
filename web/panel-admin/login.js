@@ -29,7 +29,7 @@
     e.currentTarget.setAttribute("aria-expanded", String(!caja.hidden));
   });
 
-  // El código de colaborador se muestra en mayúsculas (CH0347)
+  // El código de empleado se muestra en mayúsculas (CH0347)
   form.usuario.addEventListener("input", (e) => {
     const p = e.target.selectionStart;
     e.target.value = e.target.value.toUpperCase();
@@ -42,7 +42,7 @@
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const usuario = form.usuario.value.trim();
-    if (!usuario || !clave.value) return mostrarError("Ingresa tu código de colaborador y tu contraseña.");
+    if (!usuario || !clave.value) return mostrarError("Ingresa tu código de empleado y tu contraseña.");
     btn.disabled = true;
     txt.textContent = "Verificando…";
     btn.insertAdjacentHTML("afterbegin", '<span class="spinner" aria-hidden="true"></span>');
@@ -55,7 +55,7 @@
       });
       const d = await r.json().catch(() => ({}));
       if (r.ok && d.ok) { location.replace("/admin/"); return; }
-      mostrarError((d.error || "No se pudo iniciar sesión.").replace("Usuario o contraseña", "Código de colaborador o contraseña"));
+      mostrarError((d.error || "No se pudo iniciar sesión.").replace("Usuario o contraseña", "Código de empleado o contraseña"));
       clave.select();
     } catch (_) {
       mostrarError("No hay conexión con el servidor.");
