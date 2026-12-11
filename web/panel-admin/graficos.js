@@ -79,9 +79,10 @@ window.Graficos = (() => {
       if (s.relleno !== 0) el("path", { d: `${linea}L${x(puntos.length - 1)},${y(0)}L${x(0)},${y(0)}Z`, fill: `url(#${id})` }, svg);
       const path = el("path", { d: linea, fill: "none", stroke: s.color, "stroke-width": s.grosor || 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
       if (s.punteado) path.setAttribute("stroke-dasharray", "5 4");
-      const largo = path.getTotalLength?.() || 0;
-      if (largo && !s.punteado) {
-        path.style.strokeDasharray = largo; path.style.strokeDashoffset = largo;
+      if (!s.punteado) {
+        // pathLength=1: el trazo se anima completo aunque el SVG aún no esté en la página (getTotalLength fallaba)
+        path.setAttribute("pathLength", "1");
+        path.style.strokeDasharray = 1; path.style.strokeDashoffset = 1;
         path.getBoundingClientRect();
         path.style.transition = "stroke-dashoffset .9s cubic-bezier(.22,1,.36,1)"; path.style.strokeDashoffset = 0;
       }

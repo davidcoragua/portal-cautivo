@@ -65,7 +65,7 @@
     const partes = (yo.nombre || yo.usuario).split(" ");
     const ini = iniciales(partes[0], partes[1]);
     $("#yoNombre").textContent = $("#yoNombre2").textContent = yo.nombre;
-    $("#yoUsuario").textContent = AREA_CORTA[yo.rol] || yo.area;
+    $("#yoUsuario").textContent = `${String(yo.usuario).toUpperCase()} · ${AREA_CORTA[yo.rol] || yo.area}`;
     $("#yoArea").textContent = `${yo.usuario} · ${yo.area}`;
     $("#yoIni").textContent = $("#yoIni2").textContent = ini;
     const soporte = yo.rol === "soporte";
@@ -125,30 +125,120 @@
     location.href = `/admin/exportar.csv?desde=${estado.desde}&hasta=${estado.hasta}`;
   });
 
-  /* ---------------- navegación ---------------- */
+  /* ---------------- navegación: módulos y submódulos ---------------- */
   const TITULOS = {
     resumen: ["Resumen ejecutivo", "Cómo crece la comunidad conectada del castillo"],
     antenas: ["Antenas WiFi", "Dónde se conectan más los visitantes del castillo"],
     clientes: ["Clientes", "Todas las personas que se sumaron a la red por el portal"],
-    usuarios: ["Usuarios", "Quién puede ingresar al panel y qué hizo"],
+    usuarios: ["Usuarios y auditoría", "Quién puede ingresar al panel y qué hizo"],
   };
+  const IC = {
+    grafico: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+    calor: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    ajustes: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    personas: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.7"/>',
+    estrella: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    megafono: '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+    casa: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+    mapa: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    avion: '<path d="M10.5 13.5L3 11l1.5-1.5 8 1 4-4a2 2 0 0 1 3 3l-4 4 1 8L15 23l-2.5-7.5L9 19v2l-1.5 1L6 18l-4-1.5L3 15h2z"/>',
+    usuario: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+    escudo: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  };
+  const ico = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+  // Cada módulo con sus grupos de submódulos. "filtro" fija los filtros de la lista de clientes.
+  const SUBMODULOS = {
+    antenas: [
+      ["Monitoreo", [
+        { id: "rendimiento", t: "Rendimiento", ico: "grafico" },
+        { id: "calor", t: "Mapa de calor", ico: "calor" }]],
+      ["Configuración", [
+        { id: "gestion", t: "Administrar antenas", ico: "ajustes", solo: "soporte" }]],
+    ],
+    clientes: [
+      ["Directorio", [
+        { id: "todos", t: "Todos los clientes", ico: "personas", filtro: {} },
+        { id: "frecuentes", t: "Más frecuentes", ico: "estrella", filtro: { orden: "visitas" } },
+        { id: "promociones", t: "Aceptan promociones", ico: "megafono", filtro: { promos: "1" } }]],
+      ["Procedencia", [
+        { id: "local", t: "Locales", ico: "casa", filtro: { tipo: "local" } },
+        { id: "region", t: "Otras regiones", ico: "mapa", filtro: { tipo: "region" } },
+        { id: "pais", t: "Extranjeros", ico: "avion", filtro: { tipo: "pais" } }]],
+    ],
+    usuarios: [
+      ["Accesos", [{ id: "colaboradores", t: "Colaboradores", ico: "usuario" }]],
+      ["Seguridad", [{ id: "actividad", t: "Registro de actividad", ico: "escudo" }]],
+    ],
+  };
+  const subsDe = (vista) => (SUBMODULOS[vista] || []).flatMap(([, items]) => items)
+    .filter((i) => !i.solo || estado.yo?.rol === i.solo);
+  const contadores = {};   // texto del contador de cada submódulo: "antenas/gestion" → "2"
+
+  function pintarSub() {
+    const grupos = SUBMODULOS[estado.vista];
+    $("#sub").hidden = !grupos;
+    if (!grupos) return;
+    $("#subModulo").innerHTML = `<i style="background:${$(`.riel__mods a[data-vista=${estado.vista}]`).style.getPropertyValue("--c")}"></i>${esc(TITULOS[estado.vista][0])}`;
+    const visibles = new Set(subsDe(estado.vista).map((i) => i.id));
+    $("#subLista").innerHTML = grupos.map(([grupo, items]) => {
+      const fil = items.filter((i) => visibles.has(i.id));
+      return fil.length ? `<small>${esc(grupo)}</small>` + fil.map((i) => {
+        const n = contadores[`${estado.vista}/${i.id}`];
+        const activo = i.id === estado.sub;
+        return `<a href="#${estado.vista}/${i.id}"${activo ? ' class="activo" aria-current="page"' : ""}>${ico(i.ico)}<span>${esc(i.t)}</span>${n ? `<em>${esc(n)}</em>` : ""}</a>`;
+      }).join("") : "";
+    }).join("");
+  }
+  function contador(vista, sub, valor) {
+    contadores[`${vista}/${sub}`] = valor ? fmt.format(valor) : "";
+    if (estado.vista === vista) pintarSub();
+  }
+
   function irA() {
-    const [vista, id] = (location.hash.slice(1) || "resumen").split("/");
+    const [vista, extra] = (location.hash.slice(1) || "resumen").split("/");
     estado.vista = TITULOS[vista] ? vista : "resumen";
+    const subs = subsDe(estado.vista);
+    // La segunda parte puede ser un submódulo (#antenas/calor) o la ficha de un cliente (#clientes/42)
+    const fichaId = /^\d+$/.test(extra || "") ? +extra : null;
+    if (subs.length) {
+      const pedido = subs.find((i) => i.id === extra);
+      if (pedido) estado.sub = pedido.id;
+      else if (!fichaId || !subs.some((i) => i.id === estado.sub)) estado.sub = subs[0].id;
+    } else estado.sub = null;
+    const sub = subs.find((i) => i.id === estado.sub);
+
     $$("[data-vista-panel]").forEach((s) => { s.hidden = s.dataset.vistaPanel !== estado.vista; });
+    $$(`[data-vista-panel=${estado.vista}] [data-sub]`).forEach((el) => { el.hidden = el.dataset.sub !== estado.sub; });
     $$(".riel__mods a").forEach((a) => {
       const activo = a.dataset.vista === estado.vista;
       a.classList.toggle("activo", activo);
       if (activo) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
-    [$("#titulo").textContent, $("#subtitulo").textContent] = TITULOS[estado.vista];
-    $("#migaVista").textContent = TITULOS[estado.vista][0];
-    document.title = `${TITULOS[estado.vista][0]} · Panel WiFi · El Castillo de Chancay`;
-    recargar();
-    if (id) abrirFicha(+id);
+    const [tit, subt] = TITULOS[estado.vista];
+    $("#titulo").textContent = sub && estado.vista !== "clientes" ? sub.t : tit;
+    $("#subtitulo").textContent = subt;
+    $("#cabIco").innerHTML = sub ? ico(sub.ico) : $(`.riel__mods a[data-vista=${estado.vista}] svg`).outerHTML;
+    $(".migas").innerHTML = `<li>Panel WiFi</li><li>${esc(tit)}</li>${sub ? `<li>${esc(sub.t)}</li>` : ""}`;
+    document.title = `${sub ? sub.t + " · " : ""}${tit} · Panel WiFi · El Castillo de Chancay`;
+    pintarSub();
+
+    if (estado.vista === "clientes" && sub && estado.subCargado !== sub.id) {
+      // Al entrar a un submódulo de clientes se aplican sus filtros
+      estado.subCargado = sub.id;
+      if (!estado.conservarBusqueda) $("#q").value = "";
+      estado.conservarBusqueda = false;
+      $("#fTipo").value = sub.filtro.tipo || "";
+      $("#fPromos").value = sub.filtro.promos || "";
+      $("#fOrden").value = sub.filtro.orden || "reciente";
+      estado.pagina = 1;
+    }
+    if (estado.vista !== "clientes") estado.subCargado = null;
+    if (!fichaId || !estado.cargado?.[estado.vista]) recargar();
+    if (fichaId) abrirFicha(fichaId);
   }
   window.addEventListener("hashchange", irA);
   function recargar() {
+    (estado.cargado ||= {})[estado.vista] = true;
     if (estado.vista === "resumen") cargarResumen();
     else if (estado.vista === "antenas") cargarAntenas();
     else if (estado.vista === "usuarios") cargarUsuarios();
@@ -158,6 +248,12 @@
   /* =========================================================
      RESUMEN EJECUTIVO
      ========================================================= */
+  $("#buscador").addEventListener("submit", (e) => {
+    e.preventDefault();
+    $("#q").value = $("#qResumen").value.trim();
+    estado.conservarBusqueda = true; estado.subCargado = null;
+    location.hash = "clientes/todos";
+  });
   function delta(actual, previo) {
     if (!previo && !actual) return `<span class="delta igual">=</span>`;
     if (!previo) return `<span class="delta sube">nuevo</span>`;
@@ -165,12 +261,14 @@
     const cls = p > 0 ? "sube" : p < 0 ? "baja" : "igual";
     return `<span class="delta ${cls}">${p > 0 ? "▲" : p < 0 ? "▼" : "="} ${Math.abs(p)}%</span>`;
   }
-  // Indicador: título, cifra, mini línea de tendencia (si hay serie diaria) y variación vs. el periodo anterior
-  function kpi(titulo, valor, previo, nota, acento, serie) {
+  // Indicador compacto: ícono + título, cifra con mini línea (serie) o barra de % (pct), y nota al pie
+  function kpi({ t, ico: i, v, sufijo = "", serie, pct, nota, acento, tono }) {
+    const extra = serie ? G.spark(serie, acento)
+      : pct != null ? `<span class="kpi__barra"><small>${pct}%</small><i><b style="width:${Math.min(pct, 100)}%;background:${acento}"></b></i></span>` : "";
     return `<div class="kpi" style="--acento:${acento}">
-      <span class="kpi__t">${titulo}</span>
-      <span class="kpi__v">${valor}</span>${G.spark(serie, acento)}
-      <span class="kpi__d">${previo}${nota}</span></div>`;
+      <span class="kpi__t"><span class="kpi__ico${tono ? " " + tono : ""}">${ico(i)}</span>${t}</span>
+      <span class="kpi__v">${v}<small>${sufijo}</small></span>${extra}
+      <span class="kpi__d">${nota}</span></div>`;
   }
 
   async function cargarResumen() {
@@ -186,14 +284,26 @@
 
   function pintarResumen(d) {
     const k = d.kpi, p = d.previo;
-    const vs = ` vs. ${fCorta(d.rango.previoDesde)} – ${fCorta(d.rango.previoHasta)}`;
-    const pctPromo = k.visitantes ? Math.round((k.promociones / k.visitantes) * 100) : 0;
-    const pctPromoPrev = p.visitantes ? Math.round((p.promociones / p.visitantes) * 100) : 0;
-    $("#kpis").innerHTML =
-      kpi("Conexiones al WiFi", fmt.format(k.visitas), delta(k.visitas, p.visitas), vs, G1, d.serie.map((s) => s.visitas)) +
-      kpi("Clientes únicos", fmt.format(k.visitantes), delta(k.visitantes, p.visitantes), `${fmt.format(k.extranjeros)} extranjeros`, G2) +
-      kpi("Clientes nuevos", fmt.format(k.nuevos), delta(k.nuevos, p.nuevos), `${fmt.format(k.recurrentes)} regresaron`, G3, d.serie.map((s) => s.nuevos)) +
-      kpi("Aceptan promociones", pctPromo + "%", delta(pctPromo, pctPromoPrev), `${fmt.format(k.promociones)} contactos para marketing`, G4);
+    const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+    const pctPromo = pct(k.promociones, k.visitantes), pctPromoPrev = pct(p.promociones, p.visitantes);
+    const antenasActivas = d.puntosAcceso.filter((a) => a.visitas).length;
+    const porCliente = k.visitantes ? (k.visitas / k.visitantes).toLocaleString("es-PE", { maximumFractionDigits: 1 }) : "0";
+    $("#kpis").innerHTML = [
+      { t: "Conexiones al WiFi", ico: "grafico", v: fmt.format(k.visitas), serie: d.serie.map((s) => s.visitas), acento: G1,
+        nota: `${delta(k.visitas, p.visitas)}vs. ${fCorta(d.rango.previoDesde)} – ${fCorta(d.rango.previoHasta)}` },
+      { t: "Clientes únicos", ico: "personas", v: fmt.format(k.visitantes), acento: G2, tono: "t2",
+        serie: d.serie.map((s) => s.visitas), nota: `${delta(k.visitantes, p.visitantes)}${porCliente} visitas c/u` },
+      { t: "Clientes nuevos", ico: "usuario", v: fmt.format(k.nuevos), serie: d.serie.map((s) => s.nuevos), acento: G3, tono: "t3",
+        nota: `${delta(k.nuevos, p.nuevos)}primera visita` },
+      { t: "Regresaron", ico: "estrella", v: fmt.format(k.recurrentes), pct: pct(k.recurrentes, k.visitantes), acento: G7, tono: "t3",
+        nota: "de los clientes del periodo" },
+      { t: "Aceptan promociones", ico: "megafono", v: fmt.format(k.promociones), pct: pctPromo, acento: G4, tono: "t4",
+        nota: `${delta(pctPromo, pctPromoPrev)}contactos para marketing` },
+      { t: "Extranjeros", ico: "avion", v: fmt.format(k.extranjeros), pct: pct(k.extranjeros, k.visitantes), acento: G2, tono: "t2",
+        nota: "con carné o pasaporte" },
+      { t: "Antenas activas", ico: "calor", v: fmt.format(antenasActivas), sufijo: `/${fmt.format(d.puntosAcceso.length)}`,
+        pct: pct(antenasActivas, d.puntosAcceso.length), acento: G1, nota: "con conexiones en el periodo" },
+    ].map(kpi).join("");
 
     // Serie diaria
     G.area($("#g-serie"), d.serie.map((s) => ({
@@ -202,7 +312,7 @@
     })), [
       { clave: "visitas", nombre: "Visitas", color: COLORES.principal },
       { clave: "nuevos", nombre: "Clientes nuevos", color: G3, relleno: 0.1, grosor: 2 },
-    ]);
+    ], 215);
 
     G.dona($("#g-tipos"), [
       { nombre: "Local", valor: d.tipos.local, color: COLORES.local },
@@ -210,9 +320,9 @@
       { nombre: "Extranjeros", valor: d.tipos.pais, color: COLORES.pais },
     ], { centro: "clientes" });
 
-    G.barras($("#g-horas"), d.horas.map((v, h) => ({ etiqueta: `${h}h`, titulo: `${String(h).padStart(2, "0")}:00 – ${String(h).padStart(2, "0")}:59`, valor: v })), { color: G2, pico: G1 });
+    G.barras($("#g-horas"), d.horas.map((v, h) => ({ etiqueta: `${h}h`, titulo: `${String(h).padStart(2, "0")}:00 – ${String(h).padStart(2, "0")}:59`, valor: v })), { color: G2, pico: G1, alto: 165 });
     const orden = [1, 2, 3, 4, 5, 6, 0]; // lunes a domingo
-    G.barras($("#g-semana"), orden.map((i) => ({ etiqueta: DIAS[i], titulo: DIAS_LARGO[i], valor: d.semana[i] })), { color: G3, pico: G7 });
+    G.barras($("#g-semana"), orden.map((i) => ({ etiqueta: DIAS[i], titulo: DIAS_LARGO[i], valor: d.semana[i] })), { color: G3, pico: G7, alto: 165 });
 
     G.barrasH($("#g-top"), d.topProcedencias.map((t) => ({ nombre: t.nombre, detalle: TIPO_TXT[t.tipo], valor: t.visitas, color: COLORES[t.tipo] })));
     G.barrasH($("#g-aps"), d.puntosAcceso.map((a) => ({ nombre: a.nombre, valor: a.visitas, color: COLORES.principal })));
@@ -257,6 +367,7 @@
     catch (e) { if (e.message !== "sesión") aviso("No se pudieron cargar las antenas"); sec.classList.remove("cargando"); return; }
     sec.classList.remove("cargando");
     estado.ultimasAntenas = d;
+    contador("antenas", "gestion", d.antenas.filter((a) => !a.nombre).length);
     pintarAntenas(d);
   }
 
@@ -397,6 +508,8 @@
     try { [u, a] = await Promise.all([api("/admin/api/usuarios"), api("/admin/api/auditoria")]); }
     catch (e) { if (e.message !== "sesión") aviso("No se pudo cargar la lista de usuarios"); sec.classList.remove("cargando"); return; }
     sec.classList.remove("cargando");
+    contador("usuarios", "colaboradores", u.usuarios.length);
+    contador("usuarios", "actividad", a.eventos.length);
     $("#tbodyUsuarios").innerHTML = u.usuarios.map((x) => `
       <tr data-id="${x.id}" data-codigo="${esc(x.usuario)}" class="${x.activo ? "" : "fila-inactiva"}">
         <td><div class="cel-cliente"><span class="avatar">${esc(iniciales(...x.nombre.split(" ")))}</span>
@@ -505,7 +618,14 @@
   $("#pagAnt").addEventListener("click", () => { if (estado.pagina > 1) { estado.pagina--; cargarClientes(); } });
   $("#pagSig").addEventListener("click", () => { estado.pagina++; cargarClientes(); });
 
+  async function contarClientes() {
+    const items = subsDe("clientes");
+    const totales = await Promise.all(items.map((i) => api("/admin/api/clientes?" + new URLSearchParams({
+      tipo: i.filtro.tipo || "", promos: i.filtro.promos || "", porPagina: 5 })).then((d) => d.total).catch(() => 0)));
+    items.forEach((i, n) => contador("clientes", i.id, i.id === "frecuentes" ? 0 : totales[n]));
+  }
   async function cargarClientes() {
+    if (!estado.clientesContados) { estado.clientesContados = true; contarClientes(); }
     const p = new URLSearchParams({ q: $("#q").value.trim(), tipo: $("#fTipo").value, promos: $("#fPromos").value,
       orden: $("#fOrden").value, pagina: estado.pagina, porPagina: 25 });
     if ($("#fRango").checked) { p.set("desde", estado.desde); p.set("hasta", estado.hasta); }
@@ -547,7 +667,8 @@
     let d;
     try { d = await api("/admin/api/clientes/" + id); } catch (_) { ficha.innerHTML = '<div class="vacio">No se encontró el cliente</div>'; return; }
     const c = d.cliente;
-    const sinFicha = location.hash.split("/")[0] || "#resumen";
+    const [modFicha] = location.hash.slice(1).split("/");
+    const sinFicha = (modFicha || "resumen") + (estado.sub && modFicha === estado.vista ? "/" + estado.sub : "");
     const promos = d.consentimientos.find((x) => x.tipo === "promociones");
     const terminos = d.consentimientos.find((x) => x.tipo === "terminos");
     ficha.innerHTML = `
@@ -587,7 +708,7 @@
           </div>
         </div>
       </div>`;
-    const cerrar = () => { location.hash = sinFicha.replace("#", ""); };
+    const cerrar = () => { location.hash = sinFicha; };
     $(".cerrar", ficha).addEventListener("click", cerrar);
     velo.onclick = cerrar;
     $(".cerrar", ficha).focus();
@@ -597,7 +718,7 @@
     ficha.setAttribute("aria-hidden", "true");
     setTimeout(() => { velo.hidden = true; }, 220);
   }
-  window.addEventListener("hashchange", () => { if (!location.hash.includes("/")) cerrarFicha(); });
+  window.addEventListener("hashchange", () => { if (!/\/\d+$/.test(location.hash)) cerrarFicha(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && ficha.classList.contains("abierto")) $(".cerrar", ficha)?.click(); });
 
   /* ---------------- redibujar al cambiar el tamaño ---------------- */
