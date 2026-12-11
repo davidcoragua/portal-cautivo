@@ -275,6 +275,9 @@
     const sec = $("#vista-resumen");
     sec.classList.add("cargando");
     let d;
+    api(`/admin/api/antenas?desde=${estado.desde}&hasta=${estado.hasta}`)
+      .then((a) => { estado.ultimasAntenas = a; if (estado.vista === "resumen") pintarCalor(a, "#g-calor-resumen"); })
+      .catch(() => {});
     try { d = await api(`/admin/api/dashboard?desde=${estado.desde}&hasta=${estado.hasta}`); }
     catch (e) { if (e.message !== "sesión") aviso("No se pudieron cargar los datos"); sec.classList.remove("cargando"); return; }
     estado.ultimoDash = d;
@@ -355,8 +358,8 @@
 
   $$("[data-calor]").forEach((b) => b.addEventListener("click", () => {
     estado.calor = b.dataset.calor;
-    $$("[data-calor]").forEach((x) => x.classList.toggle("activo", x === b));
-    if (estado.ultimasAntenas) pintarCalor(estado.ultimasAntenas);
+    $$("[data-calor]").forEach((x) => x.classList.toggle("activo", x.dataset.calor === estado.calor));
+    if (estado.ultimasAntenas) pintarCalor(estado.ultimasAntenas, estado.vista === "resumen" ? "#g-calor-resumen" : "#g-calor");
   }));
 
   async function cargarAntenas() {
@@ -413,17 +416,17 @@
     pintarGestion(d);
   }
 
-  function pintarCalor(d) {
+  function pintarCalor(d, destino = "#g-calor") {
     const conDatos = d.antenas.filter((a) => a.visitas);
     if (estado.calor === "horas") {
       const cols = Array.from({ length: 24 }, (_, h) => `${h}h`);
-      G.mapaCalor($("#g-calor"), conDatos.map((a) => ({ nombre: nombreAntena(a), valores: a.horas })), cols,
+      G.mapaCalor($(destino), conDatos.map((a) => ({ nombre: nombreAntena(a), valores: a.horas })), cols,
         { titulos: cols.map((_, h) => `${hora2(h)} – ${String(h).padStart(2, "0")}:59`) });
     } else {
       const orden = [1, 2, 3, 4, 5, 6, 0];
-      G.mapaCalor($("#g-calor"), conDatos.map((a) => ({ nombre: nombreAntena(a), valores: orden.map((i) => a.semana[i]) })),
+      G.mapaCalor($(destino), conDatos.map((a) => ({ nombre: nombreAntena(a), valores: orden.map((i) => a.semana[i]) })),
         orden.map((i) => DIAS[i]), { titulos: orden.map((i) => DIAS_LARGO[i]) });
-      $$("#g-calor .calor__col").forEach((c, i) => { c.textContent = DIAS[orden[i]]; });
+      $$(`${destino} .calor__col`).forEach((c, i) => { c.textContent = DIAS[orden[i]]; });
     }
   }
 
@@ -724,6 +727,7 @@
   /* ---------------- redibujar al cambiar el tamaño ---------------- */
   let rz;
   window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (estado.vista === "resumen" && estado.ultimoDash) pintarResumen(estado.ultimoDash);
+    if (estado.vista === "resumen" && estado.ultimasAntenas) pintarCalor(estado.ultimasAntenas, "#g-calor-resumen");
     if (estado.vista === "antenas" && estado.ultimasAntenas) pintarAntenas(estado.ultimasAntenas); }, 200); });
 
   /* ---------------- inicio ---------------- */
